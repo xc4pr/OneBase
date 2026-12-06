@@ -524,9 +524,10 @@ h3 {
 }
 
 .app__brand img {
+  max-width: none;
   width: 2.4rem;
   height: 2.4rem;
-  margin: -0.3rem -0.2rem -0.3rem -0.55rem;
+  margin: -0.3rem -0.45rem -0.3rem -0.55rem;
 }
 
 .app__topbar {
@@ -1052,9 +1053,10 @@ h3 {
 }
 
 .footer__brand img {
+  max-width: none;
   width: 3rem;
   height: 3rem;
-  margin: -0.4rem -0.2rem -0.4rem -0.7rem;
+  margin: -0.4rem -0.55rem -0.4rem -0.7rem;
 }
 
 .js [data-reveal] {
