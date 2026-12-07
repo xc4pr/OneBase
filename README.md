@@ -9,10 +9,10 @@ Landing page for OneBase, a fictional company from a school project. OneBase sel
 The page shows the same content in two modes.
 
 - **Game mode ("Datenschutz-Quest")** is the default when JavaScript runs and the device does not ask for reduced motion. The page becomes a short mission in five levels, one per section, and every section keeps its original text in place:
-  1. *Datenlecks* (problem): catch data packets before they reach a leak.
+  1. *Datenlecks* (problem): catch data packets before they reach a leak. Each problem card also plays a short scene in a small made-up app window (a chat, a cloud upload, a spreadsheet with copies sent by mail). The windows use generic names and fictional data marked "Beispieldaten".
   2. *Systemumbau* (solution): flip three switches (Swiss hosting, access only for authorised people, one system instead of five).
   3. *Wer braucht Schutz?* (audience): match four data cards to the four audiences.
-  4. *Rollen-Check* (product preview): switch roles in the sample dashboard and open the payroll data as HR.
+  4. *Rollen-Check* (product preview): switch roles in the sample dashboard and open the payroll data as HR. Before the player starts and while they are idle, three cursors labelled only with roles (Mandatsleitung, HR, Empfang) try to open areas of the dashboard. Each attempt is allowed or denied by the level's role rules and written to the access log; it never changes the score. Four feature chips (Rollen, Protokoll, KI-Hinweis, Schweizer Hosting) highlight parts of the dashboard and show one sentence quoted word for word from the page.
   5. *Bussen-Meter* (data protection law): three questions on the law section. Every legal sentence the game shows is quoted word for word from that section.
 
   The end station shows the claim with the score, the badges and a rank. A bar under the school-project notice shows the level, the points and the badges.
@@ -26,11 +26,13 @@ The page shows the same content in two modes.
 - **Keyboard:** Tab, Enter and Space reach and operate everything. In level 1 the keys 1, 2 and 3 catch a packet in their lane while a run is active; Escape closes the Levels menu.
 - **Every level** has "Level überspringen". After a level is finished or skipped, "Weiter" moves to the next level and puts the focus on its heading, and "Nochmals" replays it.
 - **Levels menu:** jumps to any level, shows each level's status, and has two toggles: "Ohne Zeitdruck spielen" (untimed level 1) and "Ton" (sound).
+- **Live elements:** "Animation" in level 1 stops the scenes and shows their final frame. "Live-Cursor" in level 4 turns the cursor demo off and on. The demo also stops as soon as the player clicks or tabs to a control in level 4, and resumes after 12 seconds without input.
 
 ## Fallbacks and accessibility
 
 - **Without JavaScript** the reading page is shown. The game elements are hidden by CSS, and the page needs no script to be read.
-- **Reduced motion** opens the reading page. "Als Spiel erleben" starts a calm game mode: nothing moves on its own, level 1 waits for each packet, and there is no smooth scrolling, shaking or animated backdrop.
+- **Reduced motion** opens the reading page. "Als Spiel erleben" starts a calm game mode: nothing moves on its own, level 1 waits for each packet, and there is no smooth scrolling, shaking or animated backdrop. The level 1 scenes show a still final frame. Instead of moving cursors, level 4 offers "Nächster Zugriff", which plays one attempt as an instant change, writes it to the access log and announces it.
+- The scenes and cursors are decorative and hidden from screen readers. Every cursor attempt is also written as text to the access log. Both pause when they are off-screen or the tab is hidden, and the scenes also pause during the level 1 run. They use only transform and opacity animations.
 - If the game script fails to load, the page falls back to the reading page.
 - The school-project notice stays at the top of the screen in both modes.
 - The sample dashboard keeps its "Beispieldaten" label on screen while it is visible.

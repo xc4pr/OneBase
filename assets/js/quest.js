@@ -189,6 +189,7 @@
     }
     root.classList.toggle("quest", on);
     measure();
+    syncDemo();
     here.scrollIntoView({ block: "start", behavior: "instant" });
     const h = $('[tabindex="-1"]', here);
     if (h && h.getClientRects().length) h.focus({ preventScroll: true });
@@ -200,6 +201,9 @@
     root.classList.toggle("calm", calm());
     for (const b of $$('[data-act="calm"]')) b.setAttribute("aria-pressed", String(calm()));
     $("#l1-idle").textContent = calm() ? "6 Pakete, ohne Zeitdruck." : "12 Pakete, rund 12 Sekunden.";
+    demo.live = false;
+    demoStop();
+    syncDemo();
   }
 
   function openMenu() {
@@ -281,6 +285,7 @@
       s.hidden = true;
     });
     arena.classList.add("is-on");
+    syncScenes();
     arena.scrollIntoView({ block: "nearest", behavior: motion() });
     gates[0].focus({ preventScroll: true });
     state.run[1] = 0;
@@ -389,6 +394,7 @@
     game.items = [];
     arena.classList.remove("is-on", "is-paused");
     timeBar.style.transform = "scaleX(1)";
+    syncScenes();
   }
 
   function end() {
@@ -431,6 +437,7 @@
   document.addEventListener("visibilitychange", () => {
     root.classList.toggle("is-hidden", document.hidden);
     hold();
+    syncDemo();
   });
 
   addEventListener("resize", () => {
@@ -441,6 +448,26 @@
     const el = e.target.closest(".pk");
     if (el) grab(game.items.find((it) => it.el === el));
   });
+
+  const minis = $$(".mw");
+  const miniSeen = new Set();
+  const sc = { on: true };
+
+  function syncScenes() {
+    for (const w of minis) {
+      w.classList.toggle("is-static", !sc.on);
+      w.classList.toggle("is-still", game.on || !miniSeen.has(w));
+    }
+  }
+
+  const miniWatch = new IntersectionObserver((entries) => {
+    for (const e of entries) {
+      if (e.isIntersecting) miniSeen.add(e.target);
+      else miniSeen.delete(e.target);
+    }
+    syncScenes();
+  });
+  minis.forEach((w) => miniWatch.observe(w));
 
   const rigs = $$(".rig");
   const switches = $$(".switch");
@@ -612,6 +639,177 @@
     finishLevel(4, pts, badge, "Level geschafft", `Nur HR sieht die Lohndaten. +${pts} Punkte${badge ? " · Abzeichen Rechte-Wächter" : ""}.`);
   }
 
+  const app = $(".app", l4);
+  const crowd = $(".crowd", l4);
+  const curs = {};
+  for (const el of $$(".cur", crowd)) curs[el.dataset.who] = { el, x: 0, y: 0, seq: 0, busy: false };
+  const PLAN = [["desk", "lohn"], ["hr", "lohn"], ["lead", "kyc"], ["desk", "kyc"], ["hr", "mandate"], ["lead", "mandate"], ["desk", "portal"], ["lead", "lohn"], ["hr", "dateien"]];
+  const AIM = { lead: [0.3, 0.36], hr: [0.5, 0.52], desk: [0.7, 0.68] };
+  const demo = { on: true, seen: false, hold: false, live: false, i: 0, timers: [], idle: 0 };
+
+  function demoLater(fn, ms) {
+    demo.timers.push(setTimeout(fn, ms));
+  }
+
+  function band() {
+    const box = crowd.getBoundingClientRect();
+    const top = Math.max(0, hud.getBoundingClientRect().bottom - box.top);
+    return { box, top, bottom: Math.max(top + 80, Math.min(box.height, innerHeight - box.top)) };
+  }
+
+  function moveCur(c, x, y) {
+    const { box } = band();
+    c.x = Math.max(6, Math.min(x, box.width - c.el.offsetWidth - 8));
+    c.y = Math.max(6, Math.min(y, box.height - 40));
+    c.el.style.transform = `translate3d(${c.x.toFixed(1)}px, ${c.y.toFixed(1)}px, 0)`;
+  }
+
+  function inView(el) {
+    const r = el.getBoundingClientRect();
+    const mid = r.top + r.height / 2;
+    return mid > hud.getBoundingClientRect().bottom + 40 && mid < innerHeight - 60;
+  }
+
+  function nextTry(near) {
+    for (let k = 0; k < PLAN.length; k++) {
+      const [who, area] = PLAN[(demo.i + k) % PLAN.length];
+      const el = areaEls.find((a) => a.dataset.area === area && a.getClientRects().length);
+      if (el && (!near || inView(el))) {
+        demo.i = (demo.i + k + 1) % PLAN.length;
+        return { who, area, el };
+      }
+    }
+    return null;
+  }
+
+  function aimAt(t) {
+    const c = curs[t.who];
+    const [name, can] = ROLES[t.who];
+    const ok = can.includes(t.area);
+    const [ax, ay] = AIM[t.who];
+    const box = crowd.getBoundingClientRect();
+    const r = t.el.getBoundingClientRect();
+    const x = r.left - box.left + Math.min(r.width * ax, 60 + ax * 140);
+    const y = r.top - box.top + r.height * ay;
+    c.seq += 1;
+    for (const k of Object.values(curs)) k.el.classList.remove("is-fx");
+    c.el.classList.add("is-on");
+    moveCur(c, x, y);
+    const hit = () => {
+      c.el.classList.toggle("is-no", !ok);
+      c.el.classList.add("is-fx");
+      flash(c.el, "is-tap");
+      flash(t.el, ok ? "is-open" : "is-denied");
+      log(`${name} öffnet ${AREAS[t.area]}`, ok);
+    };
+    return { c, ok, name, hit, x, y, seq: c.seq };
+  }
+
+  function wander(skip) {
+    const { top, bottom } = band();
+    const idle = Object.entries(curs).filter(([who, c]) => who !== skip && !c.busy);
+    if (!idle.length) return;
+    const c = idle[Math.floor(Math.random() * idle.length)][1];
+    moveCur(c, c.x + (Math.random() - 0.5) * 140, Math.max(top + 12, Math.min(bottom - 60, c.y + (Math.random() - 0.5) * 100)));
+  }
+
+  function demoTick() {
+    const t = nextTry(true);
+    if (t) {
+      const a = aimAt(t);
+      a.c.busy = true;
+      demoLater(a.hit, 950);
+      demoLater(() => {
+        if (a.c.seq !== a.seq) return;
+        const { bottom } = band();
+        a.c.busy = false;
+        a.c.el.classList.remove("is-fx");
+        moveCur(a.c, a.x + (Math.random() < 0.5 ? -1 : 1) * (50 + Math.random() * 60), Math.min(bottom - 50, a.y + 45 + Math.random() * 45));
+      }, 2500);
+    }
+    wander(t && t.who);
+    demoLater(demoTick, 2100);
+  }
+
+  function demoStart() {
+    const { box, top, bottom } = band();
+    const h = bottom - top;
+    const spots = { lead: [0.6, 0.3], hr: [0.18, 0.5], desk: [0.42, 0.72] };
+    for (const [who, c] of Object.entries(curs)) {
+      c.busy = false;
+      c.el.classList.add("is-jump");
+      moveCur(c, box.width * spots[who][0], top + h * spots[who][1]);
+      void c.el.offsetWidth;
+      c.el.classList.remove("is-jump");
+      c.el.classList.add("is-on");
+    }
+    demoLater(demoTick, 600);
+  }
+
+  function demoStop() {
+    demo.timers.forEach(clearTimeout);
+    demo.timers = [];
+    for (const c of Object.values(curs)) c.el.classList.remove("is-on", "is-fx", "is-tap");
+    for (const el of areaEls) el.classList.remove("is-open", "is-denied");
+  }
+
+  function syncDemo() {
+    const run = quest() && !calm() && demo.on && demo.seen && !demo.hold && !document.hidden;
+    if (run === demo.live) return;
+    demo.live = run;
+    if (run) demoStart();
+    else demoStop();
+  }
+
+  function holdDemo() {
+    demo.hold = true;
+    clearTimeout(demo.idle);
+    demo.idle = setTimeout(() => {
+      demo.hold = false;
+      syncDemo();
+    }, 12000);
+    syncDemo();
+  }
+
+  const feats = $$(".feat", l4);
+  const featLine = $("#feat-line");
+  const FEAT = {
+    roles: "Rollen und Rechte pro Abteilung.",
+    log: "Jeder Zugriff wird protokolliert.",
+    ai: "Belege erfassen, Entwürfe schreiben, Fristen überwachen. Sie prüfen und entscheiden.",
+    ch: "Server, Backups und KI laufen in Rechenzentren in der Schweiz.",
+  };
+
+  function spot(b) {
+    const key = app.dataset.spot === b.dataset.feat ? "" : b.dataset.feat;
+    app.dataset.spot = key;
+    feats.forEach((f) => f.setAttribute("aria-pressed", String(f.dataset.feat === key)));
+    featLine.textContent = FEAT[key] || "";
+    featLine.hidden = !key;
+    if (key) say(FEAT[key]);
+  }
+
+  function tryOne() {
+    const t = nextTry(true) || nextTry(false);
+    if (!t) return;
+    const a = aimAt(t);
+    a.hit();
+    say(`${a.name} öffnet ${AREAS[t.area]}: ${a.ok ? "erlaubt" : "verweigert"}.`);
+  }
+
+  new IntersectionObserver((entries) => {
+    demo.seen = entries[entries.length - 1].isIntersecting;
+    syncDemo();
+  }, { rootMargin: "-25% 0px -25% 0px" }).observe(app);
+
+  l4.addEventListener("click", (e) => {
+    if (!e.target.closest('[data-act="demo"]')) holdDemo();
+  });
+
+  l4.addEventListener("focusin", (e) => {
+    if (e.target.matches('button:not([data-act="demo"])')) holdDemo();
+  });
+
   const quiz = $("#quiz");
   const steps = $$(".quiz__step", quiz);
   const meter = $(".meter", quiz);
@@ -776,6 +974,23 @@
     sound() {
       toggleSound();
     },
+    scenes(b) {
+      sc.on = !sc.on;
+      b.setAttribute("aria-pressed", String(sc.on));
+      syncScenes();
+      say(sc.on ? "Animation an." : "Animation aus.");
+    },
+    demo(b) {
+      demo.on = !demo.on;
+      b.setAttribute("aria-pressed", String(demo.on));
+      demo.hold = false;
+      clearTimeout(demo.idle);
+      syncDemo();
+      say(demo.on ? "Live-Cursor an." : "Live-Cursor aus.");
+    },
+    attempt() {
+      tryOne();
+    },
   };
 
   document.addEventListener("click", (e) => {
@@ -800,6 +1015,7 @@
     else if (b.dataset.slot) place(b);
     else if (b.dataset.role) setRole(b.dataset.role);
     else if (b.dataset.area) openArea(b);
+    else if (b.dataset.feat) spot(b);
     else if (b.classList.contains("opt")) answer(b);
   });
 

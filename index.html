@@ -92,6 +92,8 @@
   <symbol id="i-id" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M6.3 16c.5-1.4 1.5-2.1 2.7-2.1s2.2.7 2.7 2.1m2.8-6h3m-3 3.5h3"/></symbol>
   <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z"/></symbol>
   <symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6m2.5-8.5a7.5 7.5 0 0 1 0 11"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3.5" y="5.5" width="17" height="13" rx="2"/><path d="m4 7 8 6 8-6"/></symbol>
+  <symbol id="i-cursor" viewBox="0 0 24 24"><path d="M4.5 3.5 19 10.2l-6.3 1.9-2.4 6.4z"/></symbol>
 </svg>
 
 <header class="hero station" id="start" data-station="Start">
@@ -150,23 +152,50 @@
         </div>
         <p class="skip"><button class="q-link" type="button" data-act="skip">Level überspringen</button></p>
       </div>
+      <p class="scenes g"><button class="tog" type="button" data-act="scenes" aria-pressed="true">Animation <span class="tog__state" aria-hidden="true"></span></button></p>
       <ul class="problem-list" role="list">
         <li class="problem-item" data-reveal>
           <svg class="icon" aria-hidden="true"><use href="#i-chat"/></svg>
           <h3>KI-Tools überall</h3>
           <p>Im Team nutzt jede Person ein anderes KI-Tool. Kundendaten landen in Chatfenstern, und niemand weiss, wo sie gespeichert werden.</p>
+          <div class="mw g" aria-hidden="true">
+            <p class="mw__bar"><span class="mw__title">KI-Chat</span><span class="mw__tag">Beispieldaten</span></p>
+            <div class="mw__body">
+              <div class="mw-msg"><span class="mw-msg__head">Kundenliste</span><span class="mw-row">Muster AG<span></span></span><span class="mw-row">Beispiel GmbH<span></span></span><span class="mw-row">Vorlage AG<span></span></span></div>
+              <span class="mw-reply"><span class="mw-dot"></span><span class="mw-dot"></span><span class="mw-dot"></span></span>
+              <span class="mw-input"><span class="mw-paste"><svg class="icon"><use href="#i-file"/></svg>Kundenliste</span></span>
+            </div>
+          </div>
           <span class="stamp g" hidden></span>
         </li>
         <li class="problem-item" data-reveal>
           <svg class="icon" aria-hidden="true"><use href="#i-cloud"/></svg>
           <h3>Daten in Clouds im Ausland</h3>
           <p>Viele Software-Dienste speichern Daten in Rechenzentren ausserhalb der Schweiz. Wer dort Zugriff hat, lässt sich kaum prüfen.</p>
+          <div class="mw g" aria-hidden="true">
+            <p class="mw__bar"><span class="mw__title">Cloud-Speicher</span><span class="mw__tag">Beispieldaten</span></p>
+            <div class="mw__body">
+              <span class="mw-line mw-up"><svg class="icon"><use href="#i-cloud"/></svg>Hochladen</span>
+              <span class="mw-file"><svg class="icon"><use href="#i-file"/></svg><span class="mw-file__name">Kundendaten.zip</span><span class="mw-file__bar"><span class="mw-fill"></span></span></span>
+              <span class="mw-line mw-done"><svg class="icon"><use href="#i-check"/></svg>Hochgeladen</span>
+              <span class="mw-line mw-where"><svg class="icon"><use href="#i-pin"/></svg>Standort: unbekannt</span>
+            </div>
+          </div>
           <span class="stamp g" hidden></span>
         </li>
         <li class="problem-item" data-reveal>
           <svg class="icon" aria-hidden="true"><use href="#i-table"/></svg>
           <h3>Excel-Chaos</h3>
           <p>Kundenlisten, Rechnungen und Lohndaten liegen in verstreuten Tabellen und Mails. Zugriffsrechte gibt es keine, den Überblick auch nicht.</p>
+          <div class="mw g" aria-hidden="true">
+            <p class="mw__bar"><span class="mw__title">Tabelle</span><span class="mw__tag">Beispieldaten</span></p>
+            <div class="mw__body">
+              <span class="mw-copy mw-copy--1">Lohnliste_final</span>
+              <span class="mw-copy mw-copy--2">Lohnliste_final_v2</span>
+              <span class="mw-copy mw-copy--3">Lohnliste_final_v7_NEU</span>
+              <span class="mw-mail"><svg class="icon"><use href="#i-mail"/></svg>WG: Lohnliste_final_v7_NEU</span>
+            </div>
+          </div>
           <span class="stamp g" hidden></span>
         </li>
       </ul>
@@ -297,6 +326,18 @@
         <button class="role" type="button" data-role="lead" aria-pressed="true">Mandatsleitung</button>
         <button class="role" type="button" data-role="hr" aria-pressed="false">HR</button>
         <button class="role" type="button" data-role="desk" aria-pressed="false">Empfang</button>
+      </div>
+      <div class="lens g">
+        <div class="feats" role="group" aria-labelledby="feats-label">
+          <p class="roles__label" id="feats-label">Funktion zeigen</p>
+          <button class="feat" type="button" data-feat="roles" aria-pressed="false">Rollen</button>
+          <button class="feat" type="button" data-feat="log" aria-pressed="false">Protokoll</button>
+          <button class="feat" type="button" data-feat="ai" aria-pressed="false">KI-Hinweis</button>
+          <button class="feat" type="button" data-feat="ch" aria-pressed="false">Schweizer Hosting</button>
+        </div>
+        <button class="tog lens__demo" type="button" data-act="demo" aria-pressed="true">Live-Cursor <span class="tog__state" aria-hidden="true"></span></button>
+        <button class="tog lens__try" type="button" data-act="attempt"><svg class="icon" aria-hidden="true"><use href="#i-cursor"/></svg>Nächster Zugriff</button>
+        <p class="lens__line" id="feat-line" hidden></p>
       </div>
     </div>
     <figure class="demo container container--wide">
@@ -494,6 +535,11 @@
                 </div>
               </div>
             </div>
+          </div>
+          <div class="crowd g" aria-hidden="true">
+            <span class="cur cur--lead" data-who="lead"><svg class="cur__ptr"><use href="#i-cursor"/></svg><span class="cur__tag">Mandatsleitung</span><span class="cur__fx"><svg class="icon cur__no"><use href="#i-lock"/></svg><svg class="icon cur__yes"><use href="#i-check"/></svg></span></span>
+            <span class="cur cur--hr" data-who="hr"><svg class="cur__ptr"><use href="#i-cursor"/></svg><span class="cur__tag">HR</span><span class="cur__fx"><svg class="icon cur__no"><use href="#i-lock"/></svg><svg class="icon cur__yes"><use href="#i-check"/></svg></span></span>
+            <span class="cur cur--desk" data-who="desk"><svg class="cur__ptr"><use href="#i-cursor"/></svg><span class="cur__tag">Empfang</span><span class="cur__fx"><svg class="icon cur__no"><use href="#i-lock"/></svg><svg class="icon cur__yes"><use href="#i-check"/></svg></span></span>
           </div>
         </div>
       </div>
