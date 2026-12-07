@@ -4,19 +4,56 @@ Landing page for OneBase, a fictional company from a school project. OneBase sel
 
 **Live:** https://xc4pr.github.io/OneBase/
 
+## Two ways to read the page
+
+The page shows the same content in two modes.
+
+- **Game mode ("Datenschutz-Quest")** is the default when JavaScript runs and the device does not ask for reduced motion. The page becomes a short mission in five levels, one per section, and every section keeps its original text in place:
+  1. *Datenlecks* (problem): catch data packets before they reach a leak.
+  2. *Systemumbau* (solution): flip three switches (Swiss hosting, access only for authorised people, one system instead of five).
+  3. *Wer braucht Schutz?* (audience): match four data cards to the four audiences.
+  4. *Rollen-Check* (product preview): switch roles in the sample dashboard and open the payroll data as HR.
+  5. *Bussen-Meter* (data protection law): three questions on the law section. Every legal sentence the game shows is quoted word for word from that section.
+
+  The end station shows the claim with the score, the badges and a rank. A bar under the school-project notice shows the level, the points and the badges.
+- **Reading page**: the plain page with every sentence and no game controls. It is what visitors get without JavaScript and, by default, when their device asks for reduced motion.
+
+"Ohne Spiel lesen" in the game bar switches to the reading page at any time, and "Als Spiel erleben" at the top of the reading page switches back.
+
+## Controls
+
+- **Touch:** single taps on targets of at least 44 px. There is no drag, swipe or long press, and the page scrolls normally.
+- **Keyboard:** Tab, Enter and Space reach and operate everything. In level 1 the keys 1, 2 and 3 catch a packet in their lane while a run is active; Escape closes the Levels menu.
+- **Every level** has "Level überspringen". After a level is finished or skipped, "Weiter" moves to the next level and puts the focus on its heading, and "Nochmals" replays it.
+- **Levels menu:** jumps to any level, shows each level's status, and has two toggles: "Ohne Zeitdruck spielen" (untimed level 1) and "Ton" (sound).
+
+## Fallbacks and accessibility
+
+- **Without JavaScript** the reading page is shown. The game elements are hidden by CSS, and the page needs no script to be read.
+- **Reduced motion** opens the reading page. "Als Spiel erleben" starts a calm game mode: nothing moves on its own, level 1 waits for each packet, and there is no smooth scrolling, shaking or animated backdrop.
+- If the game script fails to load, the page falls back to the reading page.
+- The school-project notice stays at the top of the screen in both modes.
+- The sample dashboard keeps its "Beispieldaten" label on screen while it is visible.
+- A polite live region announces what happens in the game.
+- Sound is off by default. It is synthesised with the Web Audio API only after the "Ton" toggle is pressed; the repository contains no audio files.
+- The game keeps its state in memory only. A reload starts a new mission.
+
 ## Contents
 
 | Path | Purpose |
 |---|---|
-| `index.html` | The page: hero, problem, solution, audience, product preview, data protection law, claim, footer |
-| `assets/css/style.css` | Styles, mobile first |
-| `assets/js/main.js` | Fade-in on scroll; skipped with reduced motion, and the page works without it |
+| `index.html` | The page: hero, problem, solution, audience, product preview, data protection law, claim, footer, plus the game layer (bar, level panels, end summary) |
+| `assets/css/style.css` | Styles of the page, mobile first |
+| `assets/css/quest.css` | Styles of the game mode; game elements are hidden unless the page is in game mode |
+| `assets/js/boot.js` | Runs before the first paint and picks game mode or the reading page |
+| `assets/js/quest.js` | The game: levels, score, Levels menu, live region, optional sound |
+| `assets/js/main.js` | Fade-in on scroll; skipped with reduced motion |
 | `assets/fonts/exo2-latin-wght.woff2` | Exo 2 variable font, Latin subset, self-hosted |
 | `assets/img/` | Logo (WebP with PNG fallback), favicons, Open Graph image |
 
 ## Privacy
 
-- No cookies, no tracking, no analytics, no forms.
+- No cookies, no tracking, no analytics, no forms, and no browser storage (no localStorage, sessionStorage or IndexedDB).
 - A robots meta tag (`noindex, nofollow, noarchive, nosnippet, noimageindex`) asks search engines not to index the page.
 - No third-party requests: fonts, icons and images come from this repository, and a Content Security Policy only allows resources from the page's own origin.
 - The page is hosted on GitHub Pages, so GitHub processes connection data such as IP addresses.

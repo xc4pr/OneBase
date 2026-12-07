@@ -28,10 +28,39 @@
 <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
 <link rel="preload" href="assets/fonts/exo2-latin-wght.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/css/style.css">
+<link rel="stylesheet" href="assets/css/quest.css">
+<script src="assets/js/boot.js"></script>
 <script src="assets/js/main.js" defer></script>
+<script src="assets/js/quest.js" defer></script>
 </head>
 <body>
 <p class="notice" role="note"><span class="notice__tag">Schulprojekt</span> OneBase ist ein fiktives Unternehmen. Es gibt kein echtes Angebot.</p>
+<div class="readbar nq">
+  <button class="readbar__btn" type="button" data-act="quest"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg>Als Spiel erleben</button>
+</div>
+<div class="hud g" id="hud">
+  <p class="hud__stat"><span class="hud__label">Level</span> <strong class="hud__value" id="hud-level">Start</strong></p>
+  <p class="hud__stat"><span class="hud__label">Punkte</span> <strong class="hud__value" id="hud-score">0</strong></p>
+  <p class="hud__badges"><span class="sr-only" id="hud-badges">0 von 5 Abzeichen</span><span class="hud__hex" aria-hidden="true"></span><span class="hud__hex" aria-hidden="true"></span><span class="hud__hex" aria-hidden="true"></span><span class="hud__hex" aria-hidden="true"></span><span class="hud__hex" aria-hidden="true"></span><span class="hud__count" id="hud-count" aria-hidden="true">0/5</span></p>
+  <div class="hud__end">
+    <button class="hud__btn hud__btn--icon hud__sound" type="button" data-act="sound" aria-pressed="false" aria-label="Ton"><svg class="icon" aria-hidden="true"><use href="#i-sound"/></svg></button>
+    <button class="hud__btn" type="button" id="menu-btn" aria-expanded="false" aria-controls="menu">Levels</button>
+    <button class="hud__btn" type="button" data-act="read" aria-label="Ohne Spiel lesen">Ohne Spiel</button>
+  </div>
+  <nav class="menu" id="menu" aria-label="Levels" hidden>
+    <ul class="menu__list" role="list">
+      <li><button class="menu__item" type="button" data-go="start">Start <span class="menu__status">Titel</span></button></li>
+      <li><button class="menu__item" type="button" data-go="problem">1 · Datenlecks <span class="menu__status" data-status="1">offen</span></button></li>
+      <li><button class="menu__item" type="button" data-go="loesung">2 · Systemumbau <span class="menu__status" data-status="2">offen</span></button></li>
+      <li><button class="menu__item" type="button" data-go="fuer-wen">3 · Wer braucht Schutz? <span class="menu__status" data-status="3">offen</span></button></li>
+      <li><button class="menu__item" type="button" data-go="vorschau">4 · Rollen-Check <span class="menu__status" data-status="4">offen</span></button></li>
+      <li><button class="menu__item" type="button" data-go="dsg">5 · Bussen-Meter <span class="menu__status" data-status="5">offen</span></button></li>
+      <li><button class="menu__item" type="button" data-go="ende">Ziel · Leitsatz <span class="menu__status">Abspann</span></button></li>
+    </ul>
+    <button class="menu__opt" type="button" data-act="calm" aria-pressed="false">Ohne Zeitdruck spielen <span class="menu__state" aria-hidden="true"></span></button>
+    <button class="menu__opt" type="button" data-act="sound" aria-pressed="false">Ton <span class="menu__state" aria-hidden="true"></span></button>
+  </nav>
+</div>
 <svg class="sprite" aria-hidden="true" focusable="false">
   <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.4-4.4"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="3.5"/><path d="m8.5 12.5 2.5 2.5 5-5.5"/></symbol>
@@ -61,9 +90,12 @@
   <symbol id="i-calculator" viewBox="0 0 24 24"><rect x="5" y="3.5" width="14" height="17" rx="2"/><path d="M8.5 7.5h7M8.5 12h.01M12 12h.01m3.49 0h.01M8.5 16h.01M12 16h.01m3.49 0h.01"/></symbol>
   <symbol id="i-scale" viewBox="0 0 24 24"><path d="M12 4v16m-4 0h8M5 7h14"/><path d="m5 7-2.5 6a2.5 2.5 0 0 0 5 0zm14 0-2.5 6a2.5 2.5 0 0 0 5 0z"/></symbol>
   <symbol id="i-id" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M6.3 16c.5-1.4 1.5-2.1 2.7-2.1s2.2.7 2.7 2.1m2.8-6h3m-3 3.5h3"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z"/></symbol>
+  <symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6m2.5-8.5a7.5 7.5 0 0 1 0 11"/></symbol>
 </svg>
 
-<header class="hero">
+<header class="hero station" id="start" data-station="Start">
+  <div class="horizon g" aria-hidden="true"><span class="horizon__sky"></span><span class="horizon__floor"></span></div>
   <div class="container hero__inner">
     <div class="brand">
       <picture>
@@ -72,41 +104,103 @@
       </picture>
       <p class="wordmark brand__wordmark" aria-hidden="true"><span class="wordmark__one">One</span><span class="wordmark__base">Base</span></p>
     </div>
-    <h1 class="hero__title"><span class="hero__line">Jeder ist <span class="nowrap">AI-Experte.</span></span> <span class="hero__line neon">Keiner kann Datenschutz.</span></h1>
+    <p class="eyebrow hero__eyebrow g">Mission Datenschutz</p>
+    <h1 class="hero__title" tabindex="-1"><span class="hero__line">Jeder ist <span class="nowrap">AI-Experte.</span></span> <span class="hero__line neon">Keiner kann Datenschutz.</span></h1>
     <p class="hero__lead">Massgeschneiderte AI-ERP-Systeme mit Schweizer Hosting</p>
-    <a class="button" href="#vorschau">Demo ansehen</a>
+    <p class="brief g">Ihr Auftrag: Sie übernehmen heute den Datenschutz einer Treuhandfirma. Fünf Levels, unter zwei Minuten. Jedes Level lässt sich überspringen.</p>
+    <div class="hero__cta">
+      <button class="button g" type="button" data-act="start">Mission starten</button>
+      <a class="button hero__demo" href="#vorschau">Demo ansehen</a>
+      <button class="q-link g" type="button" data-act="read">Ohne Spiel lesen</button>
+    </div>
   </div>
 </header>
 
 <main>
-  <section class="section" id="problem" aria-labelledby="problem-title">
-    <div class="container">
-      <p class="eyebrow">Das Problem</p>
-      <h2 id="problem-title">KI ist überall. Die Kontrolle über die Daten fehlt.</h2>
+  <section class="section station" id="problem" aria-labelledby="problem-title" data-level="1" data-station="1/5">
+    <div class="container lvl lvl--arena">
+      <div class="lvl__head">
+        <p class="eyebrow"><span class="g">Level 1 von 5 · </span>Das Problem</p>
+        <h2 id="problem-title" tabindex="-1">KI ist überall. Die Kontrolle über die Daten fehlt.</h2>
+        <p class="mission g">Daten fliessen ab. Fangen Sie jedes Paket ab, bevor es ein Leck erreicht: Paket antippen oder den Knopf darunter drücken.</p>
+      </div>
+      <div class="lvl__play g">
+        <div class="arena" id="arena">
+          <div class="arena__bar"><span class="arena__time"></span></div>
+          <p class="arena__src"><svg class="icon" aria-hidden="true"><use href="#i-server"/></svg>Ihre Daten</p>
+          <div class="arena__field" aria-hidden="true"><div class="lane"></div><div class="lane"></div><div class="lane"></div></div>
+          <div class="arena__gates">
+            <button class="gate" type="button" data-lane="0"><svg class="icon" aria-hidden="true"><use href="#i-chat"/></svg><span><span class="sr-only">Abfangen vor </span>KI-Tool</span><kbd class="gate__key" aria-hidden="true">1</kbd></button>
+            <button class="gate" type="button" data-lane="1"><svg class="icon" aria-hidden="true"><use href="#i-cloud"/></svg><span><span class="sr-only">Abfangen vor </span>Cloud im Ausland</span><kbd class="gate__key" aria-hidden="true">2</kbd></button>
+            <button class="gate" type="button" data-lane="2"><svg class="icon" aria-hidden="true"><use href="#i-table"/></svg><span><span class="sr-only">Abfangen vor </span>Excel</span><kbd class="gate__key" aria-hidden="true">3</kbd></button>
+          </div>
+          <div class="arena__over arena__idle">
+            <p class="arena__title">Datenlecks</p>
+            <p class="arena__text" id="l1-idle">12 Pakete, rund 12 Sekunden.</p>
+            <button class="button" type="button" data-act="play">Start</button>
+          </div>
+          <div class="arena__over result" hidden>
+            <p class="result__title">Level geschafft</p>
+            <p class="result__text"></p>
+            <div class="result__cta">
+              <button class="button" type="button" data-act="next">Weiter</button>
+              <button class="q-link" type="button" data-act="replay">Nochmals</button>
+            </div>
+          </div>
+        </div>
+        <p class="skip"><button class="q-link" type="button" data-act="skip">Level überspringen</button></p>
+      </div>
       <ul class="problem-list" role="list">
         <li class="problem-item" data-reveal>
           <svg class="icon" aria-hidden="true"><use href="#i-chat"/></svg>
           <h3>KI-Tools überall</h3>
           <p>Im Team nutzt jede Person ein anderes KI-Tool. Kundendaten landen in Chatfenstern, und niemand weiss, wo sie gespeichert werden.</p>
+          <span class="stamp g" hidden></span>
         </li>
         <li class="problem-item" data-reveal>
           <svg class="icon" aria-hidden="true"><use href="#i-cloud"/></svg>
           <h3>Daten in Clouds im Ausland</h3>
           <p>Viele Software-Dienste speichern Daten in Rechenzentren ausserhalb der Schweiz. Wer dort Zugriff hat, lässt sich kaum prüfen.</p>
+          <span class="stamp g" hidden></span>
         </li>
         <li class="problem-item" data-reveal>
           <svg class="icon" aria-hidden="true"><use href="#i-table"/></svg>
           <h3>Excel-Chaos</h3>
           <p>Kundenlisten, Rechnungen und Lohndaten liegen in verstreuten Tabellen und Mails. Zugriffsrechte gibt es keine, den Überblick auch nicht.</p>
+          <span class="stamp g" hidden></span>
         </li>
       </ul>
     </div>
   </section>
 
-  <section class="section section--glow" id="loesung" aria-labelledby="solution-title">
+  <section class="section section--glow station" id="loesung" aria-labelledby="solution-title" data-level="2" data-station="2/5">
     <div class="container">
-      <p class="eyebrow">Die Lösung</p>
-      <h2 id="solution-title">Ein System für alles. Sicher in der Schweiz.</h2>
+      <p class="eyebrow"><span class="g">Level 2 von 5 · </span>Die Lösung</p>
+      <h2 id="solution-title" tabindex="-1">Ein System für alles. Sicher in der Schweiz.</h2>
+      <p class="mission g">Bauen Sie das System um: Legen Sie alle drei Schalter um.</p>
+      <ul class="rebuild g" role="list">
+        <li class="rig rig--host">
+          <div class="rig__scene" aria-hidden="true">
+            <span class="rig__zone">Ausland</span><span class="rig__zone rig__zone--ch">Schweiz</span>
+            <span class="rig__mover"><svg class="icon" aria-hidden="true"><use href="#i-server"/></svg></span>
+          </div>
+          <button class="switch" type="button" data-sw="0" aria-pressed="false" aria-label="Hosting in der Schweiz"><span class="switch__name">Hosting</span><span class="switch__row" aria-hidden="true"><span class="switch__off">Ausland</span><span class="switch__track"><span class="switch__knob"></span></span><span class="switch__on">Schweiz</span></span></button>
+        </li>
+        <li class="rig rig--access">
+          <div class="rig__scene" aria-hidden="true">
+            <span class="rig__people"><svg class="icon"><use href="#i-user"/></svg><svg class="icon"><use href="#i-user"/></svg><svg class="icon"><use href="#i-user"/></svg><svg class="icon"><use href="#i-user"/></svg><svg class="icon"><use href="#i-user"/></svg></span>
+            <span class="rig__lock"><svg class="icon"><use href="#i-lock"/></svg></span>
+          </div>
+          <button class="switch" type="button" data-sw="1" aria-pressed="false" aria-label="Zugriff nur für Befugte"><span class="switch__name">Zugriff</span><span class="switch__row" aria-hidden="true"><span class="switch__off">alle</span><span class="switch__track"><span class="switch__knob"></span></span><span class="switch__on">nur Befugte</span></span></button>
+        </li>
+        <li class="rig rig--tools">
+          <div class="rig__scene" aria-hidden="true">
+            <span class="rig__tools"><svg class="icon"><use href="#i-chat"/></svg><svg class="icon"><use href="#i-table"/></svg><svg class="icon"><use href="#i-cloud"/></svg><svg class="icon"><use href="#i-file"/></svg><svg class="icon"><use href="#i-calendar-x"/></svg></span>
+            <span class="rig__one"><picture><source type="image/webp" srcset="assets/img/onebase-icon-96.webp"><img src="assets/img/onebase-icon-96.png" width="96" height="96" alt=""></picture></span>
+          </div>
+          <button class="switch" type="button" data-sw="2" aria-pressed="false" aria-label="Ein System statt fünf"><span class="switch__name">Werkzeuge</span><span class="switch__row" aria-hidden="true"><span class="switch__off">5 Tools</span><span class="switch__track"><span class="switch__knob"></span></span><span class="switch__on">1 System mit KI</span></span></button>
+        </li>
+      </ul>
       <ul class="cards" role="list">
         <li class="card" data-reveal>
           <span class="card__icon"><svg class="icon" aria-hidden="true"><use href="#i-server"/></svg></span>
@@ -127,43 +221,83 @@
           <p class="card__text">Belege erfassen, Entwürfe schreiben, Fristen überwachen. Sie prüfen und entscheiden.</p>
         </li>
       </ul>
+      <div class="lvl__foot g">
+        <div class="result" hidden>
+          <p class="result__title">Level geschafft</p>
+          <p class="result__text"></p>
+          <div class="result__cta">
+            <button class="button" type="button" data-act="next">Weiter</button>
+            <button class="q-link" type="button" data-act="replay">Nochmals</button>
+          </div>
+        </div>
+        <p class="skip"><button class="q-link" type="button" data-act="skip">Level überspringen</button></p>
+      </div>
     </div>
   </section>
 
-  <section class="section" id="fuer-wen" aria-labelledby="audience-title">
+  <section class="section station" id="fuer-wen" aria-labelledby="audience-title" data-level="3" data-station="3/5">
     <div class="container">
-      <p class="eyebrow">Für wen</p>
-      <h2 id="audience-title">Für alle, die mit sensiblen Daten arbeiten</h2>
+      <p class="eyebrow"><span class="g">Level 3 von 5 · </span>Für wen</p>
+      <h2 id="audience-title" tabindex="-1">Für alle, die mit sensiblen Daten arbeiten</h2>
+      <p class="mission g">Wer braucht welchen Schutz? Wählen Sie eine Datenkarte und tippen Sie bei der passenden Branche auf «Zuordnen».</p>
+      <div class="chips g" role="group" aria-label="Datenkarten">
+        <button class="chip" type="button" data-chip="hr" aria-pressed="false">Bewerbungen</button>
+        <button class="chip" type="button" data-chip="arzt" aria-pressed="false">Patientendossiers</button>
+        <button class="chip" type="button" data-chip="kanzlei" aria-pressed="false">Mandatsakten</button>
+        <button class="chip" type="button" data-chip="treuhand" aria-pressed="false">Buchhaltung und Steuern</button>
+      </div>
       <ul class="audience-list" role="list">
-        <li class="audience-item" data-reveal>
+        <li class="audience-item" data-reveal data-slot="arzt">
           <svg class="icon" aria-hidden="true"><use href="#i-stethoscope"/></svg>
           <h3>Arztpraxen</h3>
           <p>Patientendossiers, Termine und Abrechnungen. Gesundheitsdaten sind besonders schützenswert.</p>
+          <button class="slot g" type="button" data-slot="arzt"><span class="slot__do">Zuordnen<span class="sr-only"> zu Arztpraxen</span></span><span class="slot__got" hidden></span></button>
         </li>
-        <li class="audience-item" data-reveal>
+        <li class="audience-item" data-reveal data-slot="treuhand">
           <svg class="icon" aria-hidden="true"><use href="#i-calculator"/></svg>
           <h3>Treuhand</h3>
           <p>Buchhaltung, Steuern und Löhne Ihrer Mandantinnen und Mandanten.</p>
+          <button class="slot g" type="button" data-slot="treuhand"><span class="slot__do">Zuordnen<span class="sr-only"> zu Treuhand</span></span><span class="slot__got" hidden></span></button>
         </li>
-        <li class="audience-item" data-reveal>
+        <li class="audience-item" data-reveal data-slot="kanzlei">
           <svg class="icon" aria-hidden="true"><use href="#i-scale"/></svg>
           <h3>Kanzleien</h3>
           <p>Mandatsakten und Fristen, die unter das Berufsgeheimnis fallen.</p>
+          <button class="slot g" type="button" data-slot="kanzlei"><span class="slot__do">Zuordnen<span class="sr-only"> zu Kanzleien</span></span><span class="slot__got" hidden></span></button>
         </li>
-        <li class="audience-item" data-reveal>
+        <li class="audience-item" data-reveal data-slot="hr">
           <svg class="icon" aria-hidden="true"><use href="#i-id"/></svg>
           <h3>HR-Abteilungen</h3>
           <p>Bewerbungen, Personaldossiers und Lohndaten, sichtbar nur für HR.</p>
+          <button class="slot g" type="button" data-slot="hr"><span class="slot__do">Zuordnen<span class="sr-only"> zu HR-Abteilungen</span></span><span class="slot__got" hidden></span></button>
         </li>
       </ul>
+      <div class="lvl__foot g">
+        <div class="result" hidden>
+          <p class="result__title">Level geschafft</p>
+          <p class="result__text"></p>
+          <div class="result__cta">
+            <button class="button" type="button" data-act="next">Weiter</button>
+            <button class="q-link" type="button" data-act="replay">Nochmals</button>
+          </div>
+        </div>
+        <p class="skip"><button class="q-link" type="button" data-act="skip">Level überspringen</button></p>
+      </div>
     </div>
   </section>
 
-  <section class="section preview" id="vorschau" aria-labelledby="preview-title">
+  <section class="section preview station" id="vorschau" aria-labelledby="preview-title" data-level="4" data-station="4/5">
     <div class="container">
-      <p class="eyebrow">Produkt-Vorschau</p>
-      <h2 id="preview-title">So sieht Ihre Startseite aus</h2>
+      <p class="eyebrow"><span class="g">Level 4 von 5 · </span>Produkt-Vorschau</p>
+      <h2 id="preview-title" tabindex="-1">So sieht Ihre Startseite aus</h2>
       <p class="section__lead">Pendenzen, Termine, Mandate und Hinweise der KI auf einen Blick. Ihr System bauen wir nach Ihren Abläufen.</p>
+      <p class="mission g">Auftrag: Die Lohndaten darf nur HR sehen. Wechseln Sie die Rolle und öffnen Sie die Lohndaten.</p>
+      <div class="roles g" role="group" aria-labelledby="roles-label">
+        <p class="roles__label" id="roles-label">Rolle wählen</p>
+        <button class="role" type="button" data-role="lead" aria-pressed="true">Mandatsleitung</button>
+        <button class="role" type="button" data-role="hr" aria-pressed="false">HR</button>
+        <button class="role" type="button" data-role="desk" aria-pressed="false">Empfang</button>
+      </div>
     </div>
     <figure class="demo container container--wide">
       <div class="demo__frame">
@@ -200,7 +334,7 @@
             </ul>
             <p class="app-nav__group">Personal</p>
             <ul class="app-nav" role="list">
-              <li class="app-nav__item is-locked"><svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg>Lohndaten<span class="app-nav__tag">nur HR</span></li>
+              <li class="app-nav__item is-locked" data-area="lohn"><svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg>Lohndaten<span class="app-nav__tag">nur HR</span><button class="area__hit g" type="button" data-area="lohn" aria-label="Lohndaten öffnen, gesperrt"></button></li>
             </ul>
             <ul class="app-nav app-nav--bottom" role="list">
               <li class="app-nav__item"><svg class="icon" aria-hidden="true"><use href="#i-sliders"/></svg>Einstellungen</li>
@@ -228,70 +362,101 @@
                 <p class="app__greeting">Guten Morgen</p>
                 <ul class="app__status" role="list">
                   <li class="app__chip"><svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg>Daten in der Schweiz</li>
-                  <li class="app__chip app__chip--role"><svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg>Rolle: Mandatsleitung</li>
+                  <li class="app__chip app__chip--role"><svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg><span>Rolle: <span class="rq">Mandatsleitung</span><span class="g" id="role-name">Mandatsleitung</span></span></li>
                 </ul>
                 <p class="app__hint"><svg class="icon" aria-hidden="true"><use href="#i-spark"/></svg><span><strong>KI-Hinweis:</strong> 4 neue Belege erkannt und vorkontiert. Bitte prüfen und freigeben.</span></p>
 
                 <ul class="tiles" role="list">
-                  <li class="tile">
+                  <li class="tile" data-area="suche">
                     <span class="tile__icon"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg></span>
                     <kbd class="tile__kbd">Strg + K</kbd>
                     <p class="tile__title">Suche</p>
                     <p class="tile__text">Kontakte, Mandate, Dateien und Aktivitäten</p>
                     <p class="tile__meta"><span class="tile__num">alles</span> durchsuchen</p>
+                    <span class="tile__lock g">Gesperrt</span>
+                    <button class="area__hit g" type="button" data-area="suche" aria-label="Suche öffnen"></button>
                   </li>
-                  <li class="tile">
+                  <li class="tile" data-area="pendenzen">
                     <span class="tile__icon"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg></span>
                     <p class="tile__title">Pendenzen</p>
                     <p class="tile__text">Aufgaben, Fristen und Übergaben</p>
                     <p class="tile__meta"><span class="tile__num">7</span> mir zugewiesen</p>
+                    <span class="tile__lock g">Gesperrt</span>
+                    <button class="area__hit g" type="button" data-area="pendenzen" aria-label="Pendenzen öffnen"></button>
                   </li>
-                  <li class="tile">
+                  <li class="tile" data-area="mandate">
                     <span class="tile__icon"><svg class="icon" aria-hidden="true"><use href="#i-briefcase"/></svg></span>
                     <p class="tile__title">Mandate</p>
                     <p class="tile__text">Aufträge, Dossiers und Abschlüsse</p>
                     <p class="tile__meta"><span class="tile__num">48</span> laufende Mandate</p>
+                    <span class="tile__lock g">Gesperrt</span>
+                    <button class="area__hit g" type="button" data-area="mandate" aria-label="Mandate öffnen"></button>
                   </li>
-                  <li class="tile">
+                  <li class="tile" data-area="dateien">
                     <span class="tile__icon"><svg class="icon" aria-hidden="true"><use href="#i-file"/></svg></span>
                     <p class="tile__title">Dateien</p>
                     <p class="tile__text">Mandatsablage und Freigaben</p>
                     <p class="tile__meta"><span class="tile__num">312 GB</span> belegt</p>
+                    <span class="tile__lock g">Gesperrt</span>
+                    <button class="area__hit g" type="button" data-area="dateien" aria-label="Dateien öffnen"></button>
                   </li>
-                  <li class="tile tile--ai">
+                  <li class="tile tile--ai" data-area="ki">
                     <span class="tile__icon"><svg class="icon" aria-hidden="true"><use href="#i-spark"/></svg></span>
                     <p class="tile__title">KI-Assistent</p>
                     <p class="tile__text">Belege erkennen, Texte entwerfen, Fristen vorschlagen</p>
                     <p class="tile__meta"><span class="tile__num">4</span> Vorschläge zu prüfen</p>
+                    <span class="tile__lock g">Gesperrt</span>
+                    <button class="area__hit g" type="button" data-area="ki" aria-label="KI-Assistent öffnen"></button>
                   </li>
-                  <li class="tile">
+                  <li class="tile" data-area="kyc">
                     <span class="tile__icon"><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg></span>
                     <p class="tile__title">KYC</p>
                     <p class="tile__text">Onboarding, Risikoprofil und PEP-Prüfung</p>
                     <p class="tile__meta"><span class="tile__num">3</span> Prüfungen offen</p>
+                    <span class="tile__lock g">Gesperrt</span>
+                    <button class="area__hit g" type="button" data-area="kyc" aria-label="KYC öffnen"></button>
                   </li>
-                  <li class="tile tile--extra">
+                  <li class="tile tile--extra" data-area="crm">
                     <span class="tile__icon"><svg class="icon" aria-hidden="true"><use href="#i-funnel"/></svg></span>
                     <p class="tile__title">CRM</p>
                     <p class="tile__text">Pipeline, Verkaufschancen und Segmente</p>
                     <p class="tile__meta"><span class="tile__num">12</span> offene Chancen</p>
+                    <span class="tile__lock g">Gesperrt</span>
+                    <button class="area__hit g" type="button" data-area="crm" aria-label="CRM öffnen"></button>
                   </li>
-                  <li class="tile tile--extra">
+                  <li class="tile tile--extra" data-area="portal">
                     <span class="tile__icon"><svg class="icon" aria-hidden="true"><use href="#i-portal"/></svg></span>
                     <p class="tile__title">Kundenportal</p>
                     <p class="tile__text">Login, Formulare, Uploads und Terminbuchung</p>
                     <p class="tile__meta"><span class="tile__num">5</span> neue Uploads</p>
+                    <span class="tile__lock g">Gesperrt</span>
+                    <button class="area__hit g" type="button" data-area="portal" aria-label="Kundenportal öffnen"></button>
                   </li>
-                  <li class="tile tile--extra">
+                  <li class="tile tile--extra" data-area="absenz">
                     <span class="tile__icon"><svg class="icon" aria-hidden="true"><use href="#i-calendar-x"/></svg></span>
                     <p class="tile__title">Absenz &amp; Übernahme</p>
                     <p class="tile__text">Vertretung bei Ferien und Krankheit</p>
                     <p class="tile__meta"><span class="tile__num">2</span> Übergaben diese Woche</p>
+                    <span class="tile__lock g">Gesperrt</span>
+                    <button class="area__hit g" type="button" data-area="absenz" aria-label="Absenz &amp; Übernahme öffnen"></button>
+                  </li>
+                  <li class="tile tile--lohn g" data-area="lohn">
+                    <span class="tile__icon"><svg class="icon" aria-hidden="true"><use href="#i-id"/></svg></span>
+                    <p class="tile__title">Lohndaten</p>
+                    <p class="tile__text">Personal</p>
+                    <p class="tile__meta"><span class="tile__num">nur HR</span></p>
+                    <span class="tile__lock">Gesperrt</span>
+                    <button class="area__hit" type="button" data-area="lohn" aria-label="Lohndaten öffnen, gesperrt"></button>
                   </li>
                 </ul>
               </div>
 
               <div class="app__side">
+                <div class="panel log g">
+                  <p class="panel__label">Zugriffsprotokoll</p>
+                  <ol class="log__list" id="log" role="list"><li class="log__empty">Noch keine Zugriffe</li></ol>
+                </div>
+
                 <div class="panel today">
                   <p class="panel__label">Heute</p>
                   <div class="today__head">
@@ -332,25 +497,108 @@
           </div>
         </div>
       </div>
-      <figcaption class="demo__caption">Statische Vorschau mit Beispieldaten. Alle Namen, Firmen, Zahlen und Termine sind erfunden.</figcaption>
+      <figcaption class="demo__caption"><span class="rq">Statische </span><span>Vorschau mit Beispieldaten. Alle Namen, Firmen, Zahlen und Termine sind erfunden.</span></figcaption>
     </figure>
+    <div class="container lvl__foot g">
+      <div class="result" hidden>
+        <p class="result__title">Level geschafft</p>
+        <p class="result__text"></p>
+        <p class="result__quote">Jede Person sieht nur, was sie braucht.</p>
+        <div class="result__cta">
+          <button class="button" type="button" data-act="next">Weiter</button>
+          <button class="q-link" type="button" data-act="replay">Nochmals</button>
+        </div>
+      </div>
+      <p class="skip"><button class="q-link" type="button" data-act="skip">Level überspringen</button></p>
+    </div>
   </section>
 
-  <section class="section law" id="dsg" aria-labelledby="law-title">
+  <section class="section law station" id="dsg" aria-labelledby="law-title" data-level="5" data-station="5/5">
     <div class="container law__inner">
-      <p class="eyebrow">Datenschutzgesetz</p>
-      <h2 id="law-title">Datenschutz ist Chefsache</h2>
+      <p class="eyebrow"><span class="g">Level 5 von 5 · </span>Datenschutzgesetz</p>
+      <h2 id="law-title" tabindex="-1">Was das Gesetz verlangt</h2>
+      <p class="mission g">Bussen-Meter: Drei Fragen zum DSG. Die Antworten stehen im Text.</p>
       <p class="law__intro">Seit dem 1.&nbsp;September&nbsp;2023 gilt in der Schweiz das neue Datenschutzgesetz (DSG).</p>
       <p class="law__amount" data-reveal><span class="law__amount-label">Persönliche Bussen bis</span> <span class="law__amount-value">CHF&nbsp;250’000</span></p>
       <p>Bei vorsätzlichen Verstössen, zum Beispiel gegen die Mindestanforderungen an die Datensicherheit, drohen persönliche Bussen bis CHF&nbsp;250’000. Dasselbe gilt, wenn jemand vorsätzlich Personendaten ins Ausland bekanntgibt, ohne dass ein geeigneter Datenschutz gewährleistet ist.</p>
       <p class="law__source">Gebüsst wird grundsätzlich nicht die Firma, sondern die Person, die vorsätzlich gehandelt hat. Verfolgt wird nur auf Antrag. Quelle: <a href="https://www.fedlex.admin.ch/eli/cc/2022/491/de#art_61">Art.&nbsp;61 DSG auf fedlex.admin.ch</a></p>
+      <div class="quiz g" id="quiz">
+        <div class="meter">
+          <p class="meter__title">Bussen-Meter</p>
+          <div class="meter__track" aria-hidden="true"><span class="meter__fill"></span></div>
+          <p class="meter__value"><span class="meter__label">Persönliche Bussen bis</span> <span class="meter__num" id="meter-num">?</span></p>
+        </div>
+        <div class="quiz__step" data-step="0">
+          <p class="quiz__q" id="quiz-q0"><span class="quiz__n">Frage 1 von 3</span> Wie hoch können persönliche Bussen sein?</p>
+          <div class="quiz__opts" role="group" aria-labelledby="quiz-q0">
+            <button class="opt" type="button" data-ok="0"><span class="opt__text">bis CHF&nbsp;25’000</span><span class="opt__mark"></span></button>
+            <button class="opt" type="button" data-ok="1"><span class="opt__text">bis CHF&nbsp;250’000</span><span class="opt__mark"></span></button>
+            <button class="opt" type="button" data-ok="0"><span class="opt__text">bis CHF&nbsp;2,5&nbsp;Mio.</span><span class="opt__mark"></span></button>
+          </div>
+          <div class="quiz__fb" hidden>
+            <p class="quiz__verdict"></p>
+            <p class="quiz__quote">Bei vorsätzlichen Verstössen, zum Beispiel gegen die Mindestanforderungen an die Datensicherheit, drohen persönliche Bussen bis CHF&nbsp;250’000.</p>
+          </div>
+        </div>
+        <div class="quiz__step" data-step="1" hidden>
+          <p class="quiz__q" id="quiz-q1"><span class="quiz__n">Frage 2 von 3</span> Stimmt dieser Satz?</p>
+          <p class="quiz__claim">Dasselbe gilt, wenn jemand vorsätzlich Personendaten ins Ausland bekanntgibt, ohne dass ein geeigneter Datenschutz gewährleistet ist.</p>
+          <div class="quiz__opts" role="group" aria-labelledby="quiz-q1">
+            <button class="opt" type="button" data-ok="1"><span class="opt__text">Stimmt</span><span class="opt__mark"></span></button>
+            <button class="opt" type="button" data-ok="0"><span class="opt__text">Stimmt nicht</span><span class="opt__mark"></span></button>
+          </div>
+          <div class="quiz__fb" hidden>
+            <p class="quiz__verdict"></p>
+          </div>
+        </div>
+        <div class="quiz__step" data-step="2" hidden>
+          <p class="quiz__q" id="quiz-q2"><span class="quiz__n">Frage 3 von 3</span> Wer wird grundsätzlich gebüsst?</p>
+          <div class="quiz__opts" role="group" aria-labelledby="quiz-q2">
+            <button class="opt" type="button" data-ok="0"><span class="opt__text">Die Firma</span><span class="opt__mark"></span></button>
+            <button class="opt" type="button" data-ok="1"><span class="opt__text">Die Person, die vorsätzlich gehandelt hat</span><span class="opt__mark"></span></button>
+          </div>
+          <div class="quiz__fb" hidden>
+            <p class="quiz__verdict"></p>
+            <p class="quiz__quote">Gebüsst wird grundsätzlich nicht die Firma, sondern die Person, die vorsätzlich gehandelt hat. Verfolgt wird nur auf Antrag.</p>
+            <p class="quiz__src">Quelle: <a href="https://www.fedlex.admin.ch/eli/cc/2022/491/de#art_61">Art.&nbsp;61 DSG auf fedlex.admin.ch</a></p>
+          </div>
+        </div>
+      </div>
+      <div class="lvl__foot g">
+        <div class="result" hidden>
+          <p class="result__title">Level geschafft</p>
+          <p class="result__text"></p>
+          <div class="result__cta">
+            <button class="button" type="button" data-act="next">Weiter</button>
+            <button class="q-link" type="button" data-act="replay">Nochmals</button>
+          </div>
+        </div>
+        <p class="skip"><button class="q-link" type="button" data-act="skip">Level überspringen</button></p>
+      </div>
     </div>
   </section>
 
-  <section class="claim" aria-labelledby="claim-title">
+  <section class="claim station" id="ende" aria-labelledby="claim-title" data-level="ende" data-station="Ziel">
+    <div class="horizon horizon--end g" aria-hidden="true"><span class="horizon__sky"></span><span class="horizon__floor"></span></div>
     <div class="container">
       <h2 class="sr-only" id="claim-title">Unser Leitsatz</h2>
       <p class="claim__text" lang="en"><span class="claim__line">Anyone can prompt.</span> <span class="claim__line neon neon--violet">Few can protect.</span></p>
+      <div class="summary g">
+        <h3 class="summary__title" id="sum-title" tabindex="-1">Zwischenstand</h3>
+        <p class="summary__score"><strong id="sum-score">0</strong> von 1000 Punkten</p>
+        <ul class="summary__badges" role="list">
+          <li class="badge" data-badge="1"><span class="badge__hex" aria-hidden="true"></span>Leck-Stopper<span class="sr-only badge__state">, noch offen</span></li>
+          <li class="badge" data-badge="2"><span class="badge__hex" aria-hidden="true"></span>Schweizer Tresor<span class="sr-only badge__state">, noch offen</span></li>
+          <li class="badge" data-badge="3"><span class="badge__hex" aria-hidden="true"></span>Volltreffer<span class="sr-only badge__state">, noch offen</span></li>
+          <li class="badge" data-badge="4"><span class="badge__hex" aria-hidden="true"></span>Rechte-Wächter<span class="sr-only badge__state">, noch offen</span></li>
+          <li class="badge" data-badge="5"><span class="badge__hex" aria-hidden="true"></span>Paragrafen-Fuchs<span class="sr-only badge__state">, noch offen</span></li>
+        </ul>
+        <p class="summary__rank">Rang: <strong id="sum-rank">noch keiner</strong></p>
+        <div class="summary__cta">
+          <button class="button" type="button" data-act="again">Nochmals spielen</button>
+          <button class="q-link" type="button" data-act="read">Ohne Spiel lesen</button>
+        </div>
+      </div>
     </div>
   </section>
 </main>
@@ -368,5 +616,7 @@
     <p>Gehostet auf GitHub Pages. GitHub verarbeitet dabei technisch nötige Verbindungsdaten wie <span class="nowrap">IP-Adressen.</span></p>
   </div>
 </footer>
+<p class="sr-only" id="q-live" role="status" aria-live="polite"></p>
+<div class="toasts g" aria-hidden="true"></div>
 </body>
 </html>

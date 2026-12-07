@@ -30,6 +30,7 @@
   --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
   --radius: 1rem;
   --gutter: 1.25rem;
+  --notice-h: 3.9rem;
 }
 
 *,
@@ -105,6 +106,10 @@ kbd {
   font-family: var(--mono);
 }
 
+:is(a, button, [tabindex], section, header) {
+  scroll-margin-top: calc(var(--notice-h) + 0.75rem);
+}
+
 .sprite {
   position: absolute;
   width: 0;
@@ -149,8 +154,9 @@ kbd {
 }
 
 .notice {
-  position: relative;
-  z-index: 1;
+  position: sticky;
+  top: 0;
+  z-index: 40;
   margin: 0;
   padding: 0.55rem var(--gutter);
   border-bottom: 1px solid rgba(229, 79, 252, 0.35);
@@ -479,7 +485,7 @@ h3 {
   overflow: hidden;
   overflow: clip;
   background: linear-gradient(180deg, transparent, var(--bg-deep) 10rem, var(--bg-deep) calc(100% - 10rem), transparent);
-  scroll-margin-top: 0.5rem;
+  scroll-margin-top: calc(var(--notice-h) + 0.5rem);
 }
 
 .demo {
@@ -495,21 +501,25 @@ h3 {
 }
 
 .demo__badge {
-  position: absolute;
-  top: 0;
-  left: 50%;
-  z-index: 2;
-  padding: 0.3rem 0.8rem;
+  position: sticky;
+  top: calc(var(--notice-h) + 1.4rem);
+  z-index: 3;
+  width: fit-content;
+  height: 1.75rem;
+  margin: 0 auto -1.75rem;
+  padding: 0 0.8rem;
   border-radius: 999px;
   background: var(--magenta);
   color: var(--bg);
   font-family: var(--mono);
   font-size: 0.75rem;
   font-weight: 700;
+  line-height: 1.75rem;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   box-shadow: 0 0 1rem rgba(229, 79, 252, 0.5);
-  transform: translate(-50%, -50%);
+  transform: translateY(-50%);
+  pointer-events: none;
 }
 
 .demo__caption {
@@ -1113,6 +1123,7 @@ h3 {
 @media (min-width: 40em) {
   :root {
     --gutter: 2rem;
+    --notice-h: 2.4rem;
   }
 
   .tiles {
