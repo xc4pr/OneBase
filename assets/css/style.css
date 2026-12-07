@@ -148,6 +148,34 @@ kbd {
   width: min(100% - 2 * var(--gutter), 80rem);
 }
 
+.notice {
+  position: relative;
+  z-index: 1;
+  margin: 0;
+  padding: 0.55rem var(--gutter);
+  border-bottom: 1px solid rgba(229, 79, 252, 0.35);
+  background: #1e1a2b;
+  color: var(--text);
+  font-size: 0.875rem;
+  line-height: 1.45;
+  text-align: center;
+}
+
+.notice__tag {
+  display: inline-block;
+  margin-right: 0.4rem;
+  padding: 0.05rem 0.5rem;
+  border-radius: 999px;
+  background: var(--magenta);
+  color: var(--bg);
+  font-family: var(--mono);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  vertical-align: 0.08em;
+}
+
 .wordmark {
   font-weight: 700;
   letter-spacing: 0.01em;

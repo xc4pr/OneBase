@@ -17,6 +17,7 @@ Landing page for OneBase, a fictional company from a school project. OneBase sel
 ## Privacy
 
 - No cookies, no tracking, no analytics, no forms.
+- A robots meta tag (`noindex, nofollow, noarchive, nosnippet, noimageindex`) asks search engines not to index the page.
 - No third-party requests: fonts, icons and images come from this repository, and a Content Security Policy only allows resources from the page's own origin.
 - The page is hosted on GitHub Pages, so GitHub processes connection data such as IP addresses.
 
