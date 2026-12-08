@@ -30,6 +30,7 @@
   --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
   --radius: 1rem;
   --gutter: 1.25rem;
+  --notice-h: 3.9rem;
 }
 
 *,
@@ -105,6 +106,10 @@ kbd {
   font-family: var(--mono);
 }
 
+:is(a, button, [tabindex], section, header) {
+  scroll-margin-top: calc(var(--notice-h) + 0.75rem);
+}
+
 .sprite {
   position: absolute;
   width: 0;
@@ -149,8 +154,9 @@ kbd {
 }
 
 .notice {
-  position: relative;
-  z-index: 1;
+  position: sticky;
+  top: 0;
+  z-index: 40;
   margin: 0;
   padding: 0.55rem var(--gutter);
   border-bottom: 1px solid rgba(229, 79, 252, 0.35);
@@ -159,6 +165,7 @@ kbd {
   font-size: 0.875rem;
   line-height: 1.45;
   text-align: center;
+  pointer-events: none;
 }
 
 .notice__tag {
@@ -479,7 +486,7 @@ h3 {
   overflow: hidden;
   overflow: clip;
   background: linear-gradient(180deg, transparent, var(--bg-deep) 10rem, var(--bg-deep) calc(100% - 10rem), transparent);
-  scroll-margin-top: 0.5rem;
+  scroll-margin-top: calc(var(--notice-h) + 0.5rem);
 }
 
 .demo {
@@ -488,6 +495,8 @@ h3 {
 
 .demo__frame {
   position: relative;
+  overflow: clip;
+  overflow-clip-margin: content-box;
   padding: 1px;
   border-radius: 1.25rem;
   background: linear-gradient(140deg, rgba(74, 229, 253, 0.7), rgba(207, 107, 255, 0.45) 50%, rgba(91, 140, 255, 0.6));
@@ -495,21 +504,33 @@ h3 {
 }
 
 .demo__badge {
-  position: absolute;
-  top: 0;
-  left: 50%;
-  z-index: 2;
-  padding: 0.3rem 0.8rem;
+  position: sticky;
+  top: calc(var(--notice-h) - 1px);
+  z-index: 3;
+  display: flex;
+  justify-content: center;
+  padding: 0.35rem 1rem;
+  border-bottom: 1px solid rgba(229, 79, 252, 0.35);
+  background: #1e1a2b;
+  text-align: center;
+}
+
+.demo__tag {
+  padding: 0 0.6rem;
   border-radius: 999px;
   background: var(--magenta);
   color: var(--bg);
   font-family: var(--mono);
   font-size: 0.75rem;
   font-weight: 700;
+  line-height: 1.5rem;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  box-shadow: 0 0 1rem rgba(229, 79, 252, 0.5);
-  transform: translate(-50%, -50%);
+}
+
+.demo__badge + .app {
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
 }
 
 .demo__caption {
@@ -1113,6 +1134,7 @@ h3 {
 @media (min-width: 40em) {
   :root {
     --gutter: 2rem;
+    --notice-h: 2.4rem;
   }
 
   .tiles {
