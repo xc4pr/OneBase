@@ -119,6 +119,10 @@ button.button {
   white-space: nowrap;
 }
 
+#hud-level {
+  min-width: 5ch;
+}
+
 .hud__badges {
   display: flex;
   align-items: center;
@@ -513,7 +517,15 @@ button.button {
   line-height: 1.1;
   text-align: center;
   cursor: pointer;
+  overflow-wrap: anywhere;
+  hyphens: auto;
   will-change: transform;
+}
+
+.pk::before {
+  content: "";
+  position: absolute;
+  inset: -0.75rem -0.25rem;
 }
 
 .pk.is-hot {
@@ -581,6 +593,8 @@ button.button {
   font-size: 0.75rem;
   font-weight: 600;
   line-height: 1.15;
+  overflow-wrap: anywhere;
+  hyphens: auto;
 }
 
 .gate .icon {
@@ -1341,6 +1355,7 @@ button.button {
 .slot.is-done::before,
 .chip.is-used::before {
   content: "\2713\00a0";
+  content: "\2713\00a0" / "";
   color: var(--cyan);
 }
 
@@ -1670,7 +1685,6 @@ button.button {
 }
 
 .quest .tile--lohn {
-  order: -1;
   display: grid;
   grid-column: 1 / -1;
   grid-template-columns: auto minmax(0, 1fr);
@@ -1704,16 +1718,31 @@ button.button {
 }
 
 .log__list {
+  min-height: 9.6rem;
   margin-top: 0.35rem;
 }
 
 .log__list li {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: baseline;
   gap: 0.15rem 0.6rem;
   padding: 0.4rem 0;
   border-top: 1px solid rgba(238, 241, 248, 0.06);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.log__list li > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.log__list li > time,
+.log__list li > strong {
+  flex: none;
 }
 
 .log__list li:first-child {
@@ -2713,7 +2742,7 @@ button.button {
 
   .quest .arena {
     height: calc(100svh - var(--bar-h, 6rem) - 1.5rem);
-    min-height: 15rem;
+    min-height: 10rem;
   }
 }
 
@@ -2774,8 +2803,47 @@ button.button {
     outline: 3px solid Highlight;
   }
 
+  .tog[aria-pressed="true"],
+  .menu__opt[aria-pressed="true"],
+  .hud__sound[aria-pressed="true"],
+  .role[aria-pressed="true"],
+  .feat[aria-pressed="true"] {
+    background: Highlight;
+    color: HighlightText;
+  }
+
+  .switch__knob,
+  .switch[aria-pressed="true"] .switch__knob {
+    background: ButtonText;
+  }
+
+  .switch__track {
+    border: 1px solid ButtonText;
+  }
+
+  .switch[aria-pressed="true"] .switch__on,
+  .switch:not([aria-pressed="true"]) .switch__off {
+    text-decoration: underline;
+  }
+
+  .arena__time,
+  .meter__fill {
+    background: Highlight;
+  }
+
   .mw,
   .cur__tag {
     border: 1px solid CanvasText;
+  }
+}
+
+@media (orientation: portrait) and (max-height: 42em) {
+  .quest .brand__icon {
+    width: 5.5rem;
+  }
+
+  .quest .brand__wordmark {
+    margin-top: -1rem;
+    font-size: 1.3rem;
   }
 }

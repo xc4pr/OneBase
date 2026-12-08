@@ -38,7 +38,7 @@
 <div class="readbar nq">
   <button class="readbar__btn" type="button" data-act="quest"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg>Als Spiel erleben</button>
 </div>
-<div class="hud g" id="hud">
+<div class="hud g" id="hud" role="region" aria-label="Spielstand">
   <p class="hud__stat"><span class="hud__label">Level</span> <strong class="hud__value" id="hud-level">Start</strong></p>
   <p class="hud__stat"><span class="hud__label">Punkte</span> <strong class="hud__value" id="hud-score">0</strong></p>
   <p class="hud__badges"><span class="sr-only" id="hud-badges">0 von 5 Abzeichen</span><span class="hud__hex" aria-hidden="true"></span><span class="hud__hex" aria-hidden="true"></span><span class="hud__hex" aria-hidden="true"></span><span class="hud__hex" aria-hidden="true"></span><span class="hud__hex" aria-hidden="true"></span><span class="hud__count" id="hud-count" aria-hidden="true">0/5</span></p>
@@ -216,21 +216,21 @@
             <span class="rig__zone">Ausland</span><span class="rig__zone rig__zone--ch">Schweiz</span>
             <span class="rig__mover"><svg class="icon" aria-hidden="true"><use href="#i-server"/></svg></span>
           </div>
-          <button class="switch" type="button" data-sw="0" aria-pressed="false" aria-label="Hosting in der Schweiz"><span class="switch__name">Hosting</span><span class="switch__row" aria-hidden="true"><span class="switch__off">Ausland</span><span class="switch__track"><span class="switch__knob"></span></span><span class="switch__on">Schweiz</span></span></button>
+          <button class="switch" type="button" data-sw="0" aria-pressed="false" aria-label="Hosting: in der Schweiz"><span class="switch__name">Hosting</span><span class="switch__row" aria-hidden="true"><span class="switch__off">Ausland</span><span class="switch__track"><span class="switch__knob"></span></span><span class="switch__on">Schweiz</span></span></button>
         </li>
         <li class="rig rig--access">
           <div class="rig__scene" aria-hidden="true">
             <span class="rig__people"><svg class="icon"><use href="#i-user"/></svg><svg class="icon"><use href="#i-user"/></svg><svg class="icon"><use href="#i-user"/></svg><svg class="icon"><use href="#i-user"/></svg><svg class="icon"><use href="#i-user"/></svg></span>
             <span class="rig__lock"><svg class="icon"><use href="#i-lock"/></svg></span>
           </div>
-          <button class="switch" type="button" data-sw="1" aria-pressed="false" aria-label="Zugriff nur für Befugte"><span class="switch__name">Zugriff</span><span class="switch__row" aria-hidden="true"><span class="switch__off">alle</span><span class="switch__track"><span class="switch__knob"></span></span><span class="switch__on">nur Befugte</span></span></button>
+          <button class="switch" type="button" data-sw="1" aria-pressed="false" aria-label="Zugriff: nur für Befugte"><span class="switch__name">Zugriff</span><span class="switch__row" aria-hidden="true"><span class="switch__off">alle</span><span class="switch__track"><span class="switch__knob"></span></span><span class="switch__on">nur Befugte</span></span></button>
         </li>
         <li class="rig rig--tools">
           <div class="rig__scene" aria-hidden="true">
             <span class="rig__tools"><svg class="icon"><use href="#i-chat"/></svg><svg class="icon"><use href="#i-table"/></svg><svg class="icon"><use href="#i-cloud"/></svg><svg class="icon"><use href="#i-file"/></svg><svg class="icon"><use href="#i-calendar-x"/></svg></span>
             <span class="rig__one"><picture><source type="image/webp" srcset="assets/img/onebase-icon-96.webp"><img src="assets/img/onebase-icon-96.png" width="96" height="96" alt=""></picture></span>
           </div>
-          <button class="switch" type="button" data-sw="2" aria-pressed="false" aria-label="Ein System statt fünf"><span class="switch__name">Werkzeuge</span><span class="switch__row" aria-hidden="true"><span class="switch__off">5 Werkzeuge</span><span class="switch__track"><span class="switch__knob"></span></span><span class="switch__on">1 System mit KI</span></span></button>
+          <button class="switch" type="button" data-sw="2" aria-pressed="false" aria-label="Werkzeuge: ein System statt fünf"><span class="switch__name">Werkzeuge</span><span class="switch__row" aria-hidden="true"><span class="switch__off">5 Systeme</span><span class="switch__track"><span class="switch__knob"></span></span><span class="switch__on">1 System mit KI</span></span></button>
         </li>
       </ul>
       <ul class="cards" role="list">
@@ -411,6 +411,14 @@
                 <p class="app__hint"><svg class="icon" aria-hidden="true"><use href="#i-spark"/></svg><span><strong>KI-Hinweis:</strong> 4 neue Belege erkannt und vorkontiert. Bitte prüfen und freigeben.</span></p>
 
                 <ul class="tiles" role="list">
+                  <li class="tile tile--lohn g" data-area="lohn">
+                    <span class="tile__icon"><svg class="icon" aria-hidden="true"><use href="#i-id"/></svg></span>
+                    <p class="tile__title">Lohndaten</p>
+                    <p class="tile__text">Personal</p>
+                    <p class="tile__meta"><span class="tile__num">nur HR</span></p>
+                    <span class="tile__lock">Gesperrt</span>
+                    <button class="area__hit" type="button" data-area="lohn" aria-label="Lohndaten öffnen, gesperrt"></button>
+                  </li>
                   <li class="tile" data-area="suche">
                     <span class="tile__icon"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg></span>
                     <kbd class="tile__kbd">Strg + K</kbd>
@@ -483,14 +491,6 @@
                     <p class="tile__meta"><span class="tile__num">2</span> Übergaben diese Woche</p>
                     <span class="tile__lock g">Gesperrt</span>
                     <button class="area__hit g" type="button" data-area="absenz" aria-label="Absenz &amp; Übernahme öffnen"></button>
-                  </li>
-                  <li class="tile tile--lohn g" data-area="lohn">
-                    <span class="tile__icon"><svg class="icon" aria-hidden="true"><use href="#i-id"/></svg></span>
-                    <p class="tile__title">Lohndaten</p>
-                    <p class="tile__text">Personal</p>
-                    <p class="tile__meta"><span class="tile__num">nur HR</span></p>
-                    <span class="tile__lock">Gesperrt</span>
-                    <button class="area__hit" type="button" data-area="lohn" aria-label="Lohndaten öffnen, gesperrt"></button>
                   </li>
                 </ul>
               </div>

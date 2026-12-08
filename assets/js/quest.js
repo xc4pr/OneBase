@@ -24,6 +24,7 @@
   const state = { best: {}, run: {}, badge: {}, status: {}, slow: false, sound: false, anim: true, current: hero, left: null };
 
   const quest = () => root.classList.contains("quest");
+  const short = matchMedia("(max-width: 39.99em), (max-height: 29.99em)");
   const calm = () => reduce.matches || state.slow;
   const motion = () => (calm() ? "instant" : "smooth");
   const levelOf = (el) => Number(el.closest("[data-level]").dataset.level);
@@ -56,7 +57,7 @@
     t.className = bad ? "toast is-bad" : "toast";
     t.textContent = text;
     toastBox.replaceChildren(t);
-    setTimeout(() => t.remove(), 2400);
+    setTimeout(() => t.remove(), short.matches ? 1600 : 2400);
   }
 
   function flash(el, cls) {
@@ -509,6 +510,12 @@
     if (el) grab(game.items.find((it) => it.el === el));
   });
 
+  for (const g of gates) {
+    g.addEventListener("pointerdown", () => {
+      if (!arena.contains(document.activeElement)) g.focus({ preventScroll: true });
+    });
+  }
+
   field.addEventListener("mousedown", (e) => e.preventDefault());
 
   const minis = $$(".mw");
@@ -534,7 +541,7 @@
   const switches = $$(".switch");
   const solutionCards = $$("#loesung .card");
   const SW_ON = ["Hosting: Schweiz", "Zugriff: nur Befugte", "Werkzeuge: 1 System mit KI"];
-  const SW_OFF = ["Hosting: Ausland", "Zugriff: alle", "Werkzeuge: 5 Werkzeuge"];
+  const SW_OFF = ["Hosting: Ausland", "Zugriff: alle", "Werkzeuge: 5 Systeme"];
   const SW_CLAIM = ["Ihre Daten verlassen die Schweiz nie.", "Jede Person sieht nur, was sie braucht.", "Ein System statt fünf, KI übernimmt Routinearbeit."];
   const sw = { on: [false, false, false], ever: [false, false, false] };
 
@@ -563,6 +570,7 @@
       toast(SW_CLAIM[i]);
     } else {
       say(`${SW_OFF[i]}. ${count} von 3 Schaltern umgelegt.`);
+      toastBox.replaceChildren();
     }
   }
 
@@ -648,7 +656,7 @@
   const logList = $("#log");
   const logEmpty = $(".log__empty", logList);
   const START = 9 * 60 + 12;
-  const rc = { role: "lead", denied: 0, clock: START };
+  const rc = { role: "lead", denied: 0, clock: START, last: "", lastAt: 0, played: false };
 
   function setRole(role, quiet) {
     rc.role = role;
@@ -658,6 +666,7 @@
     for (const el of areaEls) el.classList.toggle("is-shut", !can.includes(el.dataset.area));
     for (const b of hits) b.setAttribute("aria-label", `${AREAS[b.dataset.area]} öffnen${can.includes(b.dataset.area) ? "" : ", gesperrt"}`);
     if (quiet) return;
+    rc.played = true;
     const shut = Object.keys(AREAS).filter((a) => !can.includes(a)).map((a) => AREAS[a]);
     say(`Rolle ${name}. Gesperrt: ${shut.join(", ")}.`);
     toast(`Rolle: ${name}`);
@@ -685,6 +694,14 @@
     const area = btn.dataset.area;
     const [name, can] = ROLES[rc.role];
     const ok = can.includes(area);
+    const key = `${rc.role}/${area}`;
+    const now = performance.now();
+    if (!ok && key === rc.last && now - rc.lastAt < 1000) return;
+    if (!ok) {
+      rc.last = key;
+      rc.lastAt = now;
+    }
+    rc.played = true;
     log(`${name} öffnet ${AREAS[area]}`, ok);
     flash(btn.parentElement, ok ? "is-open" : "is-denied");
     if (!ok) {
@@ -707,9 +724,10 @@
   const app = $(".app", l4);
   const crowd = $(".crowd", l4);
   const curs = {};
-  for (const el of $$(".cur", crowd)) curs[el.dataset.who] = { el, x: 0, y: 0, seq: 0, busy: false };
+  for (const el of $$(".cur", crowd)) curs[el.dataset.who] = { el, x: 0, y: 0, seq: 0, busy: false, at: null };
   const PLAN = [["desk", "lohn"], ["hr", "lohn"], ["lead", "kyc"], ["desk", "kyc"], ["hr", "mandate"], ["lead", "mandate"], ["desk", "portal"], ["lead", "lohn"], ["hr", "dateien"]];
-  const AIM = { lead: [0.3, 0.36], hr: [0.5, 0.52], desk: [0.7, 0.68] };
+  const AIM = [0.12, 0.15];
+  const narrow = matchMedia("(max-width: 39.99em)");
   const demo = { seen: false, hold: false, live: false, i: 0, timers: [], idle: 0 };
 
   function demoLater(fn, ms) {
@@ -738,7 +756,8 @@
   function nextTry(near) {
     for (let k = 0; k < PLAN.length; k++) {
       const [who, area] = PLAN[(demo.i + k) % PLAN.length];
-      const el = areaEls.find((a) => a.dataset.area === area && a.getClientRects().length);
+      const found = areaEls.filter((a) => a.dataset.area === area && a.getClientRects().length);
+      const el = found.find((a) => a.classList.contains("tile")) || found[0];
       if (el && (!near || inView(el))) {
         demo.i = (demo.i + k + 1) % PLAN.length;
         return { who, area, el };
@@ -747,52 +766,63 @@
     return null;
   }
 
-  function aimAt(t) {
+  function spotOf(el) {
+    const box = crowd.getBoundingClientRect();
+    const r = (el.querySelector(".tile__icon") || el).getBoundingClientRect();
+    return [r.left - box.left + r.width * AIM[0], r.top - box.top + r.height * AIM[1]];
+  }
+
+  function park(c) {
+    const taken = Object.values(curs).filter((k) => k !== c).map((k) => k.at);
+    const free = areaEls.filter((el) => el.classList.contains("tile") && el.getClientRects().length && inView(el) && !taken.includes(el));
+    if (!free.length) return;
+    c.at = free[Math.floor(Math.random() * free.length)];
+    moveCur(c, ...spotOf(c.at));
+  }
+
+  function aimAt(t, only) {
     const c = curs[t.who];
     const [name, can] = ROLES[t.who];
     const ok = can.includes(t.area);
-    const [ax, ay] = AIM[t.who];
-    const box = crowd.getBoundingClientRect();
-    const r = t.el.getBoundingClientRect();
-    const x = r.left - box.left + Math.min(r.width * ax, 60 + ax * 140);
-    const y = r.top - box.top + r.height * ay;
+    const [x, y] = spotOf(t.el);
+    c.at = t.el;
     c.seq += 1;
-    for (const k of Object.values(curs)) k.el.classList.remove("is-fx");
+    for (const k of Object.values(curs)) {
+      k.el.classList.remove("is-fx");
+      if (only && k !== c) k.el.classList.remove("is-on");
+    }
     c.el.classList.add("is-on");
     moveCur(c, x, y);
-    const hit = () => {
+    const hit = (manual) => {
       c.el.classList.toggle("is-no", !ok);
       c.el.classList.add("is-fx");
       flash(c.el, "is-tap");
       flash(t.el, ok ? "is-open" : "is-denied");
-      log(`${name} öffnet ${AREAS[t.area]}`, ok);
+      if (manual || !rc.played) log(`${name} öffnet ${AREAS[t.area]}`, ok);
     };
     return { c, ok, name, hit, x, y, seq: c.seq };
   }
 
   function wander(skip) {
-    const { top, bottom } = band();
     const idle = Object.entries(curs).filter(([who, c]) => who !== skip && !c.busy);
     if (!idle.length) return;
-    const c = idle[Math.floor(Math.random() * idle.length)][1];
-    moveCur(c, c.x + (Math.random() - 0.5) * 140, Math.max(top + 12, Math.min(bottom - 60, c.y + (Math.random() - 0.5) * 100)));
+    park(idle[Math.floor(Math.random() * idle.length)][1]);
   }
 
   function demoTick() {
     const t = nextTry(true);
     if (t) {
-      const a = aimAt(t);
+      const a = aimAt(t, narrow.matches);
       a.c.busy = true;
       demoLater(a.hit, 950);
       demoLater(() => {
         if (a.c.seq !== a.seq) return;
-        const { bottom } = band();
         a.c.busy = false;
         a.c.el.classList.remove("is-fx");
-        moveCur(a.c, a.x + (Math.random() < 0.5 ? -1 : 1) * (50 + Math.random() * 60), Math.min(bottom - 50, a.y + 45 + Math.random() * 45));
+        park(a.c);
       }, 2500);
     }
-    wander(t && t.who);
+    if (!narrow.matches) wander(t && t.who);
     demoLater(demoTick, 2100);
   }
 
@@ -806,7 +836,7 @@
       moveCur(c, box.width * spots[who][0], top + h * spots[who][1]);
       void c.el.offsetWidth;
       c.el.classList.remove("is-jump");
-      c.el.classList.add("is-on");
+      if (!narrow.matches || who === "lead") c.el.classList.add("is-on");
     }
     demoLater(demoTick, 600);
   }
@@ -857,8 +887,8 @@
   function tryOne() {
     const t = nextTry(true) || nextTry(false);
     if (!t) return;
-    const a = aimAt(t);
-    a.hit();
+    const a = aimAt(t, !demo.live);
+    a.hit(true);
     say(`${a.name} öffnet ${AREAS[t.area]}: ${a.ok ? "erlaubt" : "verweigert"}.`);
   }
 
@@ -986,6 +1016,8 @@
     if (n === 4) {
       rc.denied = 0;
       rc.clock = START;
+      rc.last = "";
+      rc.played = false;
       setRole("lead", true);
       logList.replaceChildren(logEmpty);
       areaEls.forEach((el) => el.classList.remove("is-open", "is-denied"));
@@ -1136,6 +1168,11 @@
   });
 
   reduce.addEventListener("change", applyCalm);
+  narrow.addEventListener("change", () => {
+    demo.live = false;
+    demoStop();
+    syncDemo();
+  });
   const sizer = new ResizeObserver(measure);
   sizer.observe(notice);
   sizer.observe(hud);
