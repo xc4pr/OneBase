@@ -21,6 +21,14 @@ html:not(.has-js) .nq,
   scroll-margin-top: 0;
 }
 
+.quest #fuer-wen :is(a, button, [tabindex], .result):not(.chip) {
+  scroll-margin-top: calc(var(--bar-h, 7rem) + var(--chips-h, 0px) + 1rem);
+}
+
+.quest .app .area__hit {
+  scroll-margin-top: calc(var(--bar-h, 7rem) + 3rem);
+}
+
 button.button {
   border: 0;
   font-family: inherit;
@@ -81,8 +89,9 @@ button.button {
   top: calc(var(--notice-h) - 1px);
   z-index: 39;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 0.75rem;
+  gap: 0.3rem 0.75rem;
   padding: 0.3rem max(0.6rem, calc((100% - 80rem) / 2));
   border-bottom: 1px solid rgba(74, 229, 253, 0.22);
   background: #11141c;
@@ -138,7 +147,9 @@ button.button {
 
 .hud__end {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
+  justify-content: flex-end;
   gap: 0.4rem;
   margin-left: auto;
 }
@@ -183,6 +194,7 @@ button.button {
   position: absolute;
   top: calc(100% + 0.35rem);
   right: max(0.6rem, calc((100% - 80rem) / 2));
+  z-index: 1;
   width: min(20rem, 100% - 1.2rem);
   max-height: calc(100svh - var(--bar-h, 7rem) - 1rem);
   overflow-y: auto;
@@ -240,6 +252,16 @@ button.button {
 
 .menu__opt[aria-pressed="true"] .menu__state::after {
   content: "an";
+}
+
+.calm .menu__anim {
+  display: none;
+}
+
+.scrim {
+  position: fixed;
+  inset: calc(var(--bar-h, 7rem) - 1px) 0 0;
+  background: #0b0e14;
 }
 
 .quest .hero,
@@ -622,6 +644,10 @@ button.button {
   margin-top: 0;
 }
 
+.calm .arena__calm {
+  display: none;
+}
+
 .stamp {
   grid-column: 1 / -1;
   justify-self: start;
@@ -711,6 +737,7 @@ button.button {
   grid-area: win;
   min-width: 0;
   overflow: hidden;
+  overflow: clip;
   border-radius: 0.75rem;
   background: var(--app-bg);
   box-shadow: inset 0 0 0 1px rgba(74, 229, 253, 0.22), 0 0.75rem 1.5rem rgba(0, 0, 0, 0.3);
@@ -734,9 +761,13 @@ button.button {
 }
 
 .mw__bar {
+  position: sticky;
+  top: calc(var(--bar-h, 7rem) - 1px);
+  z-index: 1;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.25rem 0.5rem;
   padding: 0.35rem 0.6rem;
   border-bottom: 1px solid rgba(238, 241, 248, 0.07);
   background: #151a25;
@@ -762,7 +793,9 @@ button.button {
 
 .mw__tag {
   flex: none;
+  max-width: 100%;
   margin-left: auto;
+  overflow-wrap: anywhere;
   padding: 0 0.45rem;
   border-radius: 999px;
   background: var(--magenta);
@@ -1233,7 +1266,8 @@ button.button {
   box-shadow: 0 0.6rem 1.25rem rgba(0, 0, 0, 0.35);
 }
 
-.chips.is-done {
+.chips.is-done,
+.chips.is-loose {
   position: static;
   box-shadow: none;
 }
@@ -1243,6 +1277,7 @@ button.button {
 }
 
 .chip {
+  min-width: 0;
   min-height: 2.75rem;
   padding: 0.35rem 0.75rem;
   border: 1px dashed rgba(74, 229, 253, 0.65);
@@ -1252,6 +1287,8 @@ button.button {
   font-size: 0.9375rem;
   font-weight: 600;
   line-height: 1.25;
+  overflow-wrap: anywhere;
+  hyphens: auto;
 }
 
 .chip:hover {
@@ -1707,7 +1744,7 @@ button.button {
 }
 
 .quest .demo__badge {
-  top: calc(var(--bar-h, 7rem) + 1.4rem);
+  top: calc(var(--bar-h, 7rem) - 1px);
 }
 
 .quiz {
@@ -1895,6 +1932,10 @@ button.button {
 .quiz__src {
   margin-top: 0.5rem;
   font-size: 0.9375rem;
+}
+
+.quiz__next {
+  margin-top: 0.9rem;
 }
 
 .quiz__src a,
@@ -2360,10 +2401,9 @@ button.button {
     animation: floor 1.8s linear infinite;
   }
 
-  .station.is-off .brand::before,
-  .station.is-off .horizon__floor::before,
-  .is-hidden .brand::before,
-  .is-hidden .horizon__floor::before {
+  .quest:not(.calm) .station.is-off :is(.brand, .horizon__floor)::before,
+  .quest.is-hidden:not(.calm) :is(.brand, .horizon__floor)::before,
+  .quest.no-anim:not(.calm) :is(.brand, .horizon__floor)::before {
     animation-play-state: paused;
   }
 
@@ -2458,17 +2498,13 @@ button.button {
   animation: none !important;
 }
 
-@media (min-width: 26em) {
+@media (min-width: 28em) {
   .hud__count {
     display: none;
   }
 }
 
-@media (max-width: 25.99em) {
-  .hud {
-    gap: 0.5rem;
-  }
-
+@media (max-width: 27.99em) {
   .hud__hex ~ .hud__hex {
     display: none;
   }
@@ -2476,15 +2512,48 @@ button.button {
   .hud__badges.has-any .hud__hex {
     background: linear-gradient(160deg, var(--cyan), var(--violet));
   }
+}
+
+@media (max-width: 25.99em) {
+  .hud {
+    gap: 0.3rem 0.35rem;
+  }
 
   .hud__btn {
-    padding: 0 0.7rem;
+    padding: 0 0.6rem;
+  }
+}
+
+@media (max-width: 20.99em) {
+  .hud {
+    gap: 0.3rem;
+    padding-inline: 0.45rem;
+  }
+
+  .hud__end {
+    gap: 0.3rem;
+  }
+
+  .hud__btn {
+    padding: 0 0.5rem;
   }
 }
 
 @media (min-width: 24em) {
   .hud__sound {
     display: inline-flex;
+  }
+}
+
+@media (max-width: 18em) {
+  .chips {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 15em) {
+  .mw__tag {
+    letter-spacing: 0;
   }
 }
 

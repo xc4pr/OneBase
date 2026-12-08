@@ -45,21 +45,23 @@
   <div class="hud__end">
     <button class="hud__btn hud__btn--icon hud__sound" type="button" data-act="sound" aria-pressed="false" aria-label="Ton"><svg class="icon" aria-hidden="true"><use href="#i-sound"/></svg></button>
     <button class="hud__btn" type="button" id="menu-btn" aria-expanded="false" aria-controls="menu">Levels</button>
+    <nav class="menu" id="menu" aria-label="Levels" hidden>
+      <ul class="menu__list" role="list">
+        <li><button class="menu__item" type="button" data-go="start">Start <span class="menu__status">Titel</span></button></li>
+        <li><button class="menu__item" type="button" data-go="problem">1 · Datenlecks <span class="menu__status" data-status="1">offen</span></button></li>
+        <li><button class="menu__item" type="button" data-go="loesung">2 · Systemumbau <span class="menu__status" data-status="2">offen</span></button></li>
+        <li><button class="menu__item" type="button" data-go="fuer-wen">3 · Wer braucht Schutz? <span class="menu__status" data-status="3">offen</span></button></li>
+        <li><button class="menu__item" type="button" data-go="vorschau">4 · Rollen-Check <span class="menu__status" data-status="4">offen</span></button></li>
+        <li><button class="menu__item" type="button" data-go="dsg">5 · Bussen-Meter <span class="menu__status" data-status="5">offen</span></button></li>
+        <li><button class="menu__item" type="button" data-go="ende">Ziel · Leitsatz <span class="menu__status">Abspann</span></button></li>
+      </ul>
+      <button class="menu__opt" type="button" data-act="calm" aria-pressed="false">Ohne Zeitdruck spielen <span class="menu__state" aria-hidden="true"></span></button>
+      <button class="menu__opt menu__anim" type="button" data-act="anim" aria-pressed="true">Animation <span class="menu__state" aria-hidden="true"></span></button>
+      <button class="menu__opt" type="button" data-act="sound" aria-pressed="false">Ton <span class="menu__state" aria-hidden="true"></span></button>
+    </nav>
     <button class="hud__btn" type="button" data-act="read" aria-label="Ohne Spiel lesen">Ohne Spiel</button>
   </div>
-  <nav class="menu" id="menu" aria-label="Levels" hidden>
-    <ul class="menu__list" role="list">
-      <li><button class="menu__item" type="button" data-go="start">Start <span class="menu__status">Titel</span></button></li>
-      <li><button class="menu__item" type="button" data-go="problem">1 · Datenlecks <span class="menu__status" data-status="1">offen</span></button></li>
-      <li><button class="menu__item" type="button" data-go="loesung">2 · Systemumbau <span class="menu__status" data-status="2">offen</span></button></li>
-      <li><button class="menu__item" type="button" data-go="fuer-wen">3 · Wer braucht Schutz? <span class="menu__status" data-status="3">offen</span></button></li>
-      <li><button class="menu__item" type="button" data-go="vorschau">4 · Rollen-Check <span class="menu__status" data-status="4">offen</span></button></li>
-      <li><button class="menu__item" type="button" data-go="dsg">5 · Bussen-Meter <span class="menu__status" data-status="5">offen</span></button></li>
-      <li><button class="menu__item" type="button" data-go="ende">Ziel · Leitsatz <span class="menu__status">Abspann</span></button></li>
-    </ul>
-    <button class="menu__opt" type="button" data-act="calm" aria-pressed="false">Ohne Zeitdruck spielen <span class="menu__state" aria-hidden="true"></span></button>
-    <button class="menu__opt" type="button" data-act="sound" aria-pressed="false">Ton <span class="menu__state" aria-hidden="true"></span></button>
-  </nav>
+  <div class="scrim" hidden></div>
 </div>
 <svg class="sprite" aria-hidden="true" focusable="false">
   <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.4-4.4"/></symbol>
@@ -109,7 +111,7 @@
     <p class="eyebrow hero__eyebrow g">Mission Datenschutz</p>
     <h1 class="hero__title" tabindex="-1"><span class="hero__line">Jeder ist <span class="nowrap">AI-Experte.</span></span> <span class="hero__line neon">Keiner kann Datenschutz.</span></h1>
     <p class="hero__lead">Massgeschneiderte AI-ERP-Systeme mit Schweizer Hosting</p>
-    <p class="brief g">Ihr Auftrag: Sie übernehmen heute den Datenschutz einer Treuhandfirma. Fünf Levels, unter zwei Minuten. Jedes Level lässt sich überspringen.</p>
+    <p class="brief g">Ihre Mission: Sie übernehmen heute den Datenschutz einer Treuhandfirma. Fünf kurze Levels, jedes lässt sich überspringen.</p>
     <div class="hero__cta">
       <button class="button g" type="button" data-act="start">Mission starten</button>
       <a class="button hero__demo" href="#vorschau">Demo ansehen</a>
@@ -124,7 +126,7 @@
       <div class="lvl__head">
         <p class="eyebrow"><span class="g">Level 1 von 5 · </span>Das Problem</p>
         <h2 id="problem-title" tabindex="-1">KI ist überall. Die Kontrolle über die Daten fehlt.</h2>
-        <p class="mission g">Daten fliessen ab. Fangen Sie jedes Paket ab, bevor es ein Leck erreicht: Paket antippen oder den Knopf darunter drücken.</p>
+        <p class="mission g">Daten fliessen ab. Fangen Sie jedes Paket ab, bevor es ein Leck erreicht: Tippen oder klicken Sie auf das Paket oder den Knopf darunter.</p>
       </div>
       <div class="lvl__play g">
         <div class="arena" id="arena">
@@ -134,15 +136,16 @@
           <div class="arena__gates">
             <button class="gate" type="button" data-lane="0"><svg class="icon" aria-hidden="true"><use href="#i-chat"/></svg><span><span class="sr-only">Abfangen vor </span>KI-Tool</span><kbd class="gate__key" aria-hidden="true">1</kbd></button>
             <button class="gate" type="button" data-lane="1"><svg class="icon" aria-hidden="true"><use href="#i-cloud"/></svg><span><span class="sr-only">Abfangen vor </span>Cloud im Ausland</span><kbd class="gate__key" aria-hidden="true">2</kbd></button>
-            <button class="gate" type="button" data-lane="2"><svg class="icon" aria-hidden="true"><use href="#i-table"/></svg><span><span class="sr-only">Abfangen vor </span>Excel</span><kbd class="gate__key" aria-hidden="true">3</kbd></button>
+            <button class="gate" type="button" data-lane="2"><svg class="icon" aria-hidden="true"><use href="#i-table"/></svg><span><span class="sr-only">Abfangen vor </span>Tabellen</span><kbd class="gate__key" aria-hidden="true">3</kbd></button>
           </div>
           <div class="arena__over arena__idle">
             <p class="arena__title">Datenlecks</p>
             <p class="arena__text" id="l1-idle">12 Pakete, rund 12 Sekunden.</p>
-            <button class="button" type="button" data-act="play">Start</button>
+            <button class="button" type="button" data-act="play">Los geht’s</button>
+            <button class="q-link arena__calm" type="button" data-act="calmplay">Ohne Zeitdruck spielen</button>
           </div>
           <div class="arena__over result" hidden>
-            <p class="result__title">Level geschafft</p>
+            <p class="result__title" tabindex="-1">Level geschafft</p>
             <p class="result__text"></p>
             <div class="result__cta">
               <button class="button" type="button" data-act="next">Weiter</button>
@@ -152,7 +155,7 @@
         </div>
         <p class="skip"><button class="q-link" type="button" data-act="skip">Level überspringen</button></p>
       </div>
-      <p class="scenes g"><button class="tog" type="button" data-act="scenes" aria-pressed="true">Animation <span class="tog__state" aria-hidden="true"></span></button></p>
+      <p class="scenes g"><button class="tog" type="button" data-act="anim" aria-pressed="true">Animation <span class="tog__state" aria-hidden="true"></span></button></p>
       <ul class="problem-list" role="list">
         <li class="problem-item" data-reveal>
           <svg class="icon" aria-hidden="true"><use href="#i-chat"/></svg>
@@ -227,7 +230,7 @@
             <span class="rig__tools"><svg class="icon"><use href="#i-chat"/></svg><svg class="icon"><use href="#i-table"/></svg><svg class="icon"><use href="#i-cloud"/></svg><svg class="icon"><use href="#i-file"/></svg><svg class="icon"><use href="#i-calendar-x"/></svg></span>
             <span class="rig__one"><picture><source type="image/webp" srcset="assets/img/onebase-icon-96.webp"><img src="assets/img/onebase-icon-96.png" width="96" height="96" alt=""></picture></span>
           </div>
-          <button class="switch" type="button" data-sw="2" aria-pressed="false" aria-label="Ein System statt fünf"><span class="switch__name">Werkzeuge</span><span class="switch__row" aria-hidden="true"><span class="switch__off">5 Tools</span><span class="switch__track"><span class="switch__knob"></span></span><span class="switch__on">1 System mit KI</span></span></button>
+          <button class="switch" type="button" data-sw="2" aria-pressed="false" aria-label="Ein System statt fünf"><span class="switch__name">Werkzeuge</span><span class="switch__row" aria-hidden="true"><span class="switch__off">5 Werkzeuge</span><span class="switch__track"><span class="switch__knob"></span></span><span class="switch__on">1 System mit KI</span></span></button>
         </li>
       </ul>
       <ul class="cards" role="list">
@@ -252,7 +255,7 @@
       </ul>
       <div class="lvl__foot g">
         <div class="result" hidden>
-          <p class="result__title">Level geschafft</p>
+          <p class="result__title" tabindex="-1">Level geschafft</p>
           <p class="result__text"></p>
           <div class="result__cta">
             <button class="button" type="button" data-act="next">Weiter</button>
@@ -268,7 +271,7 @@
     <div class="container">
       <p class="eyebrow"><span class="g">Level 3 von 5 · </span>Für wen</p>
       <h2 id="audience-title" tabindex="-1">Für alle, die mit sensiblen Daten arbeiten</h2>
-      <p class="mission g">Wer braucht welchen Schutz? Wählen Sie eine Datenkarte und tippen Sie bei der passenden Branche auf «Zuordnen».</p>
+      <p class="mission g">Wer braucht welchen Schutz? Wählen Sie eine Datenkarte und dann bei der passenden Zielgruppe «Zuordnen».</p>
       <div class="chips g" role="group" aria-label="Datenkarten">
         <button class="chip" type="button" data-chip="hr" aria-pressed="false">Bewerbungen</button>
         <button class="chip" type="button" data-chip="arzt" aria-pressed="false">Patientendossiers</button>
@@ -303,7 +306,7 @@
       </ul>
       <div class="lvl__foot g">
         <div class="result" hidden>
-          <p class="result__title">Level geschafft</p>
+          <p class="result__title" tabindex="-1">Level geschafft</p>
           <p class="result__text"></p>
           <div class="result__cta">
             <button class="button" type="button" data-act="next">Weiter</button>
@@ -320,7 +323,7 @@
       <p class="eyebrow"><span class="g">Level 4 von 5 · </span>Produkt-Vorschau</p>
       <h2 id="preview-title" tabindex="-1">So sieht Ihre Startseite aus</h2>
       <p class="section__lead">Pendenzen, Termine, Mandate und Hinweise der KI auf einen Blick. Ihr System bauen wir nach Ihren Abläufen.</p>
-      <p class="mission g">Auftrag: Die Lohndaten darf nur HR sehen. Wechseln Sie die Rolle und öffnen Sie die Lohndaten.</p>
+      <p class="mission g">Die Lohndaten darf nur HR sehen. Wechseln Sie die Rolle und öffnen Sie die Lohndaten.</p>
       <div class="roles g" role="group" aria-labelledby="roles-label">
         <p class="roles__label" id="roles-label">Rolle wählen</p>
         <button class="role" type="button" data-role="lead" aria-pressed="true">Mandatsleitung</button>
@@ -335,14 +338,14 @@
           <button class="feat" type="button" data-feat="ai" aria-pressed="false">KI-Hinweis</button>
           <button class="feat" type="button" data-feat="ch" aria-pressed="false">Schweizer Hosting</button>
         </div>
-        <button class="tog lens__demo" type="button" data-act="demo" aria-pressed="true">Live-Cursor <span class="tog__state" aria-hidden="true"></span></button>
+        <button class="tog lens__demo" type="button" data-act="anim" aria-pressed="true">Animation <span class="tog__state" aria-hidden="true"></span></button>
         <button class="tog lens__try" type="button" data-act="attempt"><svg class="icon" aria-hidden="true"><use href="#i-cursor"/></svg>Nächster Zugriff</button>
         <p class="lens__line" id="feat-line" hidden></p>
       </div>
     </div>
     <figure class="demo container container--wide">
       <div class="demo__frame">
-        <p class="demo__badge">Beispieldaten</p>
+        <p class="demo__badge"><span class="demo__tag">Beispieldaten</span></p>
         <div class="app">
           <div class="app__sidebar">
             <div class="app__brand">
@@ -547,7 +550,7 @@
     </figure>
     <div class="container lvl__foot g">
       <div class="result" hidden>
-        <p class="result__title">Level geschafft</p>
+        <p class="result__title" tabindex="-1">Level geschafft</p>
         <p class="result__text"></p>
         <p class="result__quote">Jede Person sieht nur, was sie braucht.</p>
         <div class="result__cta">
@@ -577,17 +580,18 @@
         <div class="quiz__step" data-step="0">
           <p class="quiz__q" id="quiz-q0"><span class="quiz__n">Frage 1 von 3</span> Wie hoch können persönliche Bussen sein?</p>
           <div class="quiz__opts" role="group" aria-labelledby="quiz-q0">
-            <button class="opt" type="button" data-ok="0"><span class="opt__text">bis CHF&nbsp;25’000</span><span class="opt__mark"></span></button>
+            <button class="opt" type="button" data-ok="0"><span class="opt__text">Es gibt keine persönlichen Bussen</span><span class="opt__mark"></span></button>
             <button class="opt" type="button" data-ok="1"><span class="opt__text">bis CHF&nbsp;250’000</span><span class="opt__mark"></span></button>
-            <button class="opt" type="button" data-ok="0"><span class="opt__text">bis CHF&nbsp;2,5&nbsp;Mio.</span><span class="opt__mark"></span></button>
+            <button class="opt" type="button" data-ok="0"><span class="opt__text">ohne Obergrenze</span><span class="opt__mark"></span></button>
           </div>
           <div class="quiz__fb" hidden>
             <p class="quiz__verdict"></p>
             <p class="quiz__quote">Bei vorsätzlichen Verstössen, zum Beispiel gegen die Mindestanforderungen an die Datensicherheit, drohen persönliche Bussen bis CHF&nbsp;250’000.</p>
+            <button class="button quiz__next" type="button" data-act="nextq">Nächste Frage</button>
           </div>
         </div>
         <div class="quiz__step" data-step="1" hidden>
-          <p class="quiz__q" id="quiz-q1"><span class="quiz__n">Frage 2 von 3</span> Stimmt dieser Satz?</p>
+          <p class="quiz__q" id="quiz-q1"><span class="quiz__n">Frage 2 von 3</span> Stimmt dieser Satz laut Text?</p>
           <p class="quiz__claim">Dasselbe gilt, wenn jemand vorsätzlich Personendaten ins Ausland bekanntgibt, ohne dass ein geeigneter Datenschutz gewährleistet ist.</p>
           <div class="quiz__opts" role="group" aria-labelledby="quiz-q1">
             <button class="opt" type="button" data-ok="1"><span class="opt__text">Stimmt</span><span class="opt__mark"></span></button>
@@ -595,6 +599,7 @@
           </div>
           <div class="quiz__fb" hidden>
             <p class="quiz__verdict"></p>
+            <button class="button quiz__next" type="button" data-act="nextq">Nächste Frage</button>
           </div>
         </div>
         <div class="quiz__step" data-step="2" hidden>
@@ -612,7 +617,7 @@
       </div>
       <div class="lvl__foot g">
         <div class="result" hidden>
-          <p class="result__title">Level geschafft</p>
+          <p class="result__title" tabindex="-1">Level geschafft</p>
           <p class="result__text"></p>
           <div class="result__cta">
             <button class="button" type="button" data-act="next">Weiter</button>
@@ -627,7 +632,7 @@
   <section class="claim station" id="ende" aria-labelledby="claim-title" data-level="ende" data-station="Ziel">
     <div class="horizon horizon--end g" aria-hidden="true"><span class="horizon__sky"></span><span class="horizon__floor"></span></div>
     <div class="container">
-      <h2 class="sr-only" id="claim-title">Unser Leitsatz</h2>
+      <h2 class="sr-only" id="claim-title" tabindex="-1">Unser Leitsatz</h2>
       <p class="claim__text" lang="en"><span class="claim__line">Anyone can prompt.</span> <span class="claim__line neon neon--violet">Few can protect.</span></p>
       <div class="summary g">
         <h3 class="summary__title" id="sum-title" tabindex="-1">Zwischenstand</h3>

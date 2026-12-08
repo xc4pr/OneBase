@@ -165,6 +165,7 @@ kbd {
   font-size: 0.875rem;
   line-height: 1.45;
   text-align: center;
+  pointer-events: none;
 }
 
 .notice__tag {
@@ -494,6 +495,8 @@ h3 {
 
 .demo__frame {
   position: relative;
+  overflow: clip;
+  overflow-clip-margin: content-box;
   padding: 1px;
   border-radius: 1.25rem;
   background: linear-gradient(140deg, rgba(74, 229, 253, 0.7), rgba(207, 107, 255, 0.45) 50%, rgba(91, 140, 255, 0.6));
@@ -502,24 +505,32 @@ h3 {
 
 .demo__badge {
   position: sticky;
-  top: calc(var(--notice-h) + 1.4rem);
+  top: calc(var(--notice-h) - 1px);
   z-index: 3;
-  width: fit-content;
-  height: 1.75rem;
-  margin: 0 auto -1.75rem;
-  padding: 0 0.8rem;
+  display: flex;
+  justify-content: center;
+  padding: 0.35rem 1rem;
+  border-bottom: 1px solid rgba(229, 79, 252, 0.35);
+  background: #1e1a2b;
+  text-align: center;
+}
+
+.demo__tag {
+  padding: 0 0.6rem;
   border-radius: 999px;
   background: var(--magenta);
   color: var(--bg);
   font-family: var(--mono);
   font-size: 0.75rem;
   font-weight: 700;
-  line-height: 1.75rem;
+  line-height: 1.5rem;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  box-shadow: 0 0 1rem rgba(229, 79, 252, 0.5);
-  transform: translateY(-50%);
-  pointer-events: none;
+}
+
+.demo__badge + .app {
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
 }
 
 .demo__caption {

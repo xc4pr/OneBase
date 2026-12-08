@@ -8,6 +8,7 @@
   const hud = $("#hud");
   const menu = $("#menu");
   const menuBtn = $("#menu-btn");
+  const scrim = $(".scrim");
   const live = $("#q-live");
   const toastBox = $(".toasts");
   const hero = $("#start");
@@ -20,16 +21,34 @@
   }
 
   const NAMES = { 1: "Datenlecks", 2: "Systemumbau", 3: "Wer braucht Schutz?", 4: "Rollen-Check", 5: "Bussen-Meter" };
-  const state = { best: {}, run: {}, badge: {}, status: {}, slow: false, sound: false, current: hero, left: null };
+  const state = { best: {}, run: {}, badge: {}, status: {}, slow: false, sound: false, anim: true, current: hero, left: null };
 
   const quest = () => root.classList.contains("quest");
   const calm = () => reduce.matches || state.slow;
   const motion = () => (calm() ? "instant" : "smooth");
   const levelOf = (el) => Number(el.closest("[data-level]").dataset.level);
 
+  let said = [];
+
   function say(text) {
+    if (!said.length) queueMicrotask(flush);
+    said.push(text);
+  }
+
+  function flush() {
+    const text = said.join(" ");
+    said = [];
     live.textContent = live.textContent === text ? `${text} ` : text;
   }
+
+  const gain = (pts, badge) => (pts ? `+${pts} Punkte${badge ? ` · Abzeichen ${badge}` : ""}.` : "Keine Punkte in diesem Level.");
+
+  const onScreen = (el) => {
+    const r = el.getClientRects()[0];
+    return Boolean(r) && r.bottom > 0 && r.top < innerHeight;
+  };
+
+  const headOf = (el) => $$('[tabindex="-1"]', el).find(onScreen);
 
   function toast(text, bad) {
     if (!quest()) return;
@@ -97,6 +116,10 @@
     const h = quest() ? hud.getBoundingClientRect().height : 0;
     root.style.setProperty("--notice-h", `${n.toFixed(2)}px`);
     root.style.setProperty("--bar-h", `${(n + h).toFixed(2)}px`);
+    const c = chipBox.offsetHeight;
+    const loose = c > (innerHeight - n - h) / 3;
+    chipBox.classList.toggle("is-loose", loose);
+    root.style.setProperty("--chips-h", `${loose || chipBox.classList.contains("is-done") ? 0 : c.toFixed(2)}px`);
   }
 
   const total = () => [1, 2, 3, 4, 5].reduce((sum, n) => sum + Math.max(state.best[n] || 0, state.run[n] || 0), 0);
@@ -134,15 +157,22 @@
 
   function showResult(n, title, text, skipped) {
     const L = levels[n];
-    $(".result__title", L.result).textContent = title;
+    const head = $(".result__title", L.result);
+    const cta = $(".result__cta", L.result);
+    head.textContent = title;
     $(".result__text", L.result).textContent = text;
     L.result.classList.toggle("is-skipped", skipped);
     L.result.hidden = false;
     L.skip.hidden = true;
     toastBox.replaceChildren();
     renderHud();
+    cta.inert = true;
+    clearTimeout(L.wait);
+    L.wait = setTimeout(() => {
+      cta.inert = false;
+    }, 700);
     L.result.scrollIntoView({ block: "nearest", behavior: motion() });
-    $('[data-act="next"]', L.result).focus({ preventScroll: true });
+    head.focus({ preventScroll: true });
     say(`${title}. ${text}`);
   }
 
@@ -170,7 +200,7 @@
   function go(el) {
     closeMenu(false);
     el.scrollIntoView({ block: "start", behavior: motion() });
-    const h = $('[tabindex="-1"]', el);
+    const h = $$('[tabindex="-1"]', el).find((e) => e.getClientRects().length);
     if (h) h.focus({ preventScroll: true });
   }
 
@@ -191,9 +221,8 @@
     measure();
     syncDemo();
     here.scrollIntoView({ block: "start", behavior: "instant" });
-    const h = $('[tabindex="-1"]', here);
-    if (h && h.getClientRects().length) h.focus({ preventScroll: true });
-    else $(on ? '.hud [data-act="read"]' : ".readbar__btn").focus({ preventScroll: true });
+    const h = headOf(here) || [$(on ? '.hud [data-act="read"]' : ".readbar__btn")].find(onScreen);
+    if (h) h.focus({ preventScroll: true });
     say(on ? "Spielmodus an." : "Spielmodus aus. Alle Inhalte sind ohne Spiel lesbar. Zurück ins Spiel geht es oben mit «Als Spiel erleben».");
   }
 
@@ -208,14 +237,25 @@
 
   function openMenu() {
     menu.hidden = false;
+    scrim.hidden = false;
     menuBtn.setAttribute("aria-expanded", "true");
+    hold();
   }
 
   function closeMenu(focusButton) {
     if (menu.hidden) return;
     menu.hidden = true;
+    scrim.hidden = true;
     menuBtn.setAttribute("aria-expanded", "false");
     if (focusButton) menuBtn.focus();
+    hold();
+  }
+
+  for (const el of [menu, menuBtn]) {
+    el.addEventListener("focusout", (e) => {
+      const to = e.relatedTarget;
+      if (to && to !== menuBtn && !menu.contains(to)) closeMenu(false);
+    });
   }
 
   const seen = new Map();
@@ -243,9 +283,9 @@
   const idle = $(".arena__idle", arena);
   const playBtn = $('[data-act="play"]', arena);
   const stamps = $$("#problem .stamp");
-  const LANE = ["KI-Tool", "Cloud im Ausland", "Excel"];
+  const LANE = ["KI-Tool", "Cloud im Ausland", "Tabellen"];
   const LABELS = ["Kundendaten", "Lohnliste", "Dossier", "Rechnung", "Belege", "Bewerbung"];
-  const game = { on: false, calm: false, paused: false, seen: false, items: [], plan: [], next: 0, caught: 0, leaks: [0, 0, 0], held: 0, travel: 0, raf: 0, timers: [] };
+  const game = { on: false, calm: false, paused: false, grace: 0, items: [], plan: [], next: 0, caught: 0, leaks: [0, 0, 0], held: 0, travel: 0, raf: 0, timers: [] };
   const per = () => (game.calm ? 50 : 25);
 
   function shuffle(list) {
@@ -292,16 +332,17 @@
     renderHud();
     timeBar.style.transform = "scaleX(1)";
     if (game.calm) {
-      say("Level 1 ohne Zeitdruck: 6 Pakete. Abfangen mit den Knöpfen KI-Tool, Cloud im Ausland und Excel oder mit den Tasten 1 bis 3.");
+      say("Level 1 ohne Zeitdruck: 6 Pakete. Abfangen mit den Knöpfen KI-Tool, Cloud im Ausland und Tabellen oder mit den Tasten 1 bis 3.");
       spawn(game.plan[game.next++]);
       return;
     }
-    say("Level 1 läuft: 12 Pakete. Pakete antippen, die Knöpfe darunter drücken oder die Tasten 1 bis 3 nutzen.");
+    say("Level 1 läuft: 12 Pakete. Pakete antippen oder anklicken, die Knöpfe darunter drücken oder die Tasten 1 bis 3 nutzen.");
     game.t0 = performance.now();
-    if (document.hidden || !game.seen) {
+    if (blocked()) {
       game.paused = true;
       game.pausedAt = game.t0;
       arena.classList.add("is-paused");
+      hold();
     } else {
       game.raf = requestAnimationFrame(frame);
     }
@@ -340,7 +381,7 @@
   }
 
   function grab(it) {
-    if (!game.on || !it || it.done) return;
+    if (!game.on || game.paused || !it || it.done) return;
     it.done = true;
     game.caught += 1;
     it.el.textContent = `+${per()}`;
@@ -362,7 +403,7 @@
   }
 
   function grabLane(lane) {
-    if (!game.on) return;
+    if (!game.on || game.paused) return;
     let best = null;
     for (const it of game.items) if (!it.done && it.lane === lane && (!best || it.prog > best.prog)) best = it;
     if (best) grab(best);
@@ -386,6 +427,8 @@
   function stopGame() {
     cancelAnimationFrame(game.raf);
     game.raf = 0;
+    clearTimeout(game.grace);
+    game.grace = 0;
     game.timers.forEach(clearTimeout);
     game.timers = [];
     game.on = false;
@@ -410,29 +453,42 @@
       s.textContent = leaks[i] ? `${leaks[i]}× Leck` : "Abgedichtet";
       s.classList.toggle("is-leak", leaks[i] > 0);
     });
-    finishLevel(1, pts, badge, badge ? "Level geschafft" : "Level beendet", `${caught} von ${n} Paketen abgefangen. +${pts} Punkte${badge ? " · Abzeichen Leck-Stopper" : ""}.`);
+    finishLevel(1, pts, badge, badge ? "Level geschafft" : "Level beendet", `${caught} von ${n} Paketen abgefangen. ${gain(pts, badge && "Leck-Stopper")}`);
+  }
+
+  function blocked() {
+    if (document.hidden || !menu.hidden) return true;
+    const r = arena.getBoundingClientRect();
+    const lid = hud.getBoundingClientRect().bottom;
+    const seen = Math.min(r.bottom, innerHeight) - Math.max(r.top, lid);
+    return seen < 0.9 * Math.min(r.height, innerHeight - lid);
   }
 
   function hold() {
     if (!game.on || game.calm) return;
-    const stop = document.hidden || !game.seen;
-    if (stop === game.paused) return;
-    game.paused = stop;
-    arena.classList.toggle("is-paused", stop);
-    if (stop) {
+    if (blocked()) {
+      clearTimeout(game.grace);
+      game.grace = 0;
+      if (game.paused) return;
+      game.paused = true;
+      arena.classList.add("is-paused");
       cancelAnimationFrame(game.raf);
       game.raf = 0;
       game.pausedAt = performance.now();
-    } else {
+      return;
+    }
+    if (!game.paused || game.grace) return;
+    game.grace = setTimeout(() => {
+      game.grace = 0;
+      if (!game.on || !game.paused || blocked()) return;
+      game.paused = false;
+      arena.classList.remove("is-paused");
       game.held += performance.now() - game.pausedAt;
       game.raf = requestAnimationFrame(frame);
-    }
+    }, 800);
   }
 
-  new IntersectionObserver(([e]) => {
-    game.seen = e.isIntersecting && e.intersectionRatio >= 0.35;
-    hold();
-  }, { threshold: [0, 0.35, 0.7, 1] }).observe(field);
+  addEventListener("scroll", hold, { passive: true });
 
   document.addEventListener("visibilitychange", () => {
     root.classList.toggle("is-hidden", document.hidden);
@@ -442,20 +498,25 @@
 
   addEventListener("resize", () => {
     game.travel = 0;
+    measure();
+    hold();
   });
 
   field.addEventListener("pointerdown", (e) => {
+    if (!game.on) return;
+    if (!arena.contains(document.activeElement)) gates[Math.max(0, lanes.indexOf(e.target.closest(".lane")))].focus({ preventScroll: true });
     const el = e.target.closest(".pk");
     if (el) grab(game.items.find((it) => it.el === el));
   });
 
+  field.addEventListener("mousedown", (e) => e.preventDefault());
+
   const minis = $$(".mw");
   const miniSeen = new Set();
-  const sc = { on: true };
 
   function syncScenes() {
     for (const w of minis) {
-      w.classList.toggle("is-static", !sc.on);
+      w.classList.toggle("is-static", !state.anim);
       w.classList.toggle("is-still", game.on || !miniSeen.has(w));
     }
   }
@@ -473,7 +534,7 @@
   const switches = $$(".switch");
   const solutionCards = $$("#loesung .card");
   const SW_ON = ["Hosting: Schweiz", "Zugriff: nur Befugte", "Werkzeuge: 1 System mit KI"];
-  const SW_OFF = ["Hosting: Ausland", "Zugriff: alle", "Werkzeuge: 5 Tools"];
+  const SW_OFF = ["Hosting: Ausland", "Zugriff: alle", "Werkzeuge: 5 Werkzeuge"];
   const SW_CLAIM = ["Ihre Daten verlassen die Schweiz nie.", "Jede Person sieht nur, was sie braucht.", "Ein System statt fünf, KI übernimmt Routinearbeit."];
   const sw = { on: [false, false, false], ever: [false, false, false] };
 
@@ -494,7 +555,7 @@
     }
     sfx(sw.on[i] ? "step" : "bad");
     if (count === 3 && !levels[2].finished) {
-      finishLevel(2, 150, true, "Level geschafft", "Hosting in der Schweiz, Zugriff nur für Befugte, ein System statt fünf. +150 Punkte · Abzeichen Schweizer Tresor.");
+      finishLevel(2, 150, true, "Level geschafft", `Hosting in der Schweiz, Zugriff nur für Befugte, ein System statt fünf. ${gain(150, "Schweizer Tresor")}`);
       return;
     }
     if (sw.on[i]) {
@@ -513,21 +574,21 @@
 
   function choose(chip) {
     if (chip.classList.contains("is-used")) {
-      say(`«${chip.textContent}» ist schon zugeordnet.`);
+      say(`Die Datenkarte «${chip.textContent}» ist schon zugeordnet.`);
       return;
     }
     const on = match.pick !== chip;
     match.pick = on ? chip : null;
     chips.forEach((c) => c.setAttribute("aria-pressed", String(on && c === chip)));
     l3.classList.toggle("is-picking", on);
-    say(on ? `Datenkarte «${chip.textContent}» gewählt. Jetzt bei der passenden Branche auf Zuordnen tippen.` : "Auswahl aufgehoben.");
+    say(on ? `Datenkarte «${chip.textContent}» gewählt. Wählen Sie jetzt bei der passenden Zielgruppe «Zuordnen».` : "Auswahl aufgehoben.");
   }
 
   function place(slot) {
     const item = slot.closest(".audience-item");
     const name = SLOT_NAME[slot.dataset.slot];
     if (slot.classList.contains("is-done")) {
-      say(`${name} ist schon zugeordnet.`);
+      say(`Bei ${name} ist schon eine Datenkarte zugeordnet.`);
       return;
     }
     const chip = match.pick;
@@ -563,7 +624,8 @@
     sfx("good");
     if (match.got === 4) {
       chipBox.classList.add("is-done");
-      finishLevel(3, 200, match.wrong === 0, "Level geschafft", `Alle vier Datenkarten richtig zugeordnet. +200 Punkte${match.wrong === 0 ? " · Abzeichen Volltreffer" : ""}.`);
+      measure();
+      finishLevel(3, 200, match.wrong === 0, "Level geschafft", `Alle vier Datenkarten richtig zugeordnet. ${gain(200, match.wrong === 0 && "Volltreffer")}`);
       return;
     }
     say(`Richtig: «${chip.textContent}» gehört zu ${name}. ${match.got} von 4 zugeordnet.`);
@@ -585,7 +647,8 @@
   const roleName = $("#role-name");
   const logList = $("#log");
   const logEmpty = $(".log__empty", logList);
-  const rc = { role: "lead", denied: 0 };
+  const START = 9 * 60 + 12;
+  const rc = { role: "lead", denied: 0, clock: START };
 
   function setRole(role, quiet) {
     rc.role = role;
@@ -607,7 +670,9 @@
     const time = document.createElement("time");
     const what = document.createElement("span");
     const res = document.createElement("strong");
-    time.textContent = new Date().toLocaleTimeString("de-CH", { hour: "2-digit", minute: "2-digit" });
+    const m = rc.clock % 1440;
+    rc.clock += 1;
+    time.textContent = `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
     what.textContent = text;
     res.className = ok ? "is-yes" : "is-no";
     res.textContent = ok ? "erlaubt" : "verweigert";
@@ -625,7 +690,7 @@
     if (!ok) {
       rc.denied += 1;
       sfx("bad");
-      say(`Verweigert und protokolliert: ${AREAS[area]} ist für ${name} gesperrt.`);
+      say(`Verweigert und protokolliert: Die Rolle ${name} hat keinen Zugriff auf ${AREAS[area]}.`);
       toast(`Verweigert: ${AREAS[area]}`, true);
       return;
     }
@@ -636,7 +701,7 @@
     }
     const pts = Math.max(50, 200 - 50 * rc.denied);
     const badge = rc.denied <= 1;
-    finishLevel(4, pts, badge, "Level geschafft", `Nur HR sieht die Lohndaten. +${pts} Punkte${badge ? " · Abzeichen Rechte-Wächter" : ""}.`);
+    finishLevel(4, pts, badge, "Level geschafft", `Nur HR sieht die Lohndaten. ${gain(pts, badge && "Rechte-Wächter")}`);
   }
 
   const app = $(".app", l4);
@@ -645,7 +710,7 @@
   for (const el of $$(".cur", crowd)) curs[el.dataset.who] = { el, x: 0, y: 0, seq: 0, busy: false };
   const PLAN = [["desk", "lohn"], ["hr", "lohn"], ["lead", "kyc"], ["desk", "kyc"], ["hr", "mandate"], ["lead", "mandate"], ["desk", "portal"], ["lead", "lohn"], ["hr", "dateien"]];
   const AIM = { lead: [0.3, 0.36], hr: [0.5, 0.52], desk: [0.7, 0.68] };
-  const demo = { on: true, seen: false, hold: false, live: false, i: 0, timers: [], idle: 0 };
+  const demo = { seen: false, hold: false, live: false, i: 0, timers: [], idle: 0 };
 
   function demoLater(fn, ms) {
     demo.timers.push(setTimeout(fn, ms));
@@ -754,7 +819,7 @@
   }
 
   function syncDemo() {
-    const run = quest() && !calm() && demo.on && demo.seen && !demo.hold && !document.hidden;
+    const run = quest() && !calm() && state.anim && demo.seen && !demo.hold && !document.hidden;
     if (run === demo.live) return;
     demo.live = run;
     if (run) demoStart();
@@ -803,20 +868,32 @@
   }, { rootMargin: "-25% 0px -25% 0px" }).observe(app);
 
   l4.addEventListener("click", (e) => {
-    if (!e.target.closest('[data-act="demo"]')) holdDemo();
+    if (!e.target.closest('[data-act="anim"]')) holdDemo();
   });
 
   l4.addEventListener("focusin", (e) => {
-    if (e.target.matches('button:not([data-act="demo"])')) holdDemo();
+    if (e.target.matches('button:not([data-act="anim"])')) holdDemo();
   });
 
   const quiz = $("#quiz");
   const steps = $$(".quiz__step", quiz);
   const meter = $(".meter", quiz);
   const meterNum = $("#meter-num");
-  const qz = { right: 0 };
+  const qz = { right: 0, lock: 0, open: 0 };
+
+  function bring(first, last) {
+    const lid = hud.getBoundingClientRect().bottom + 12;
+    const floor = innerHeight - 12;
+    const top = first.getBoundingClientRect().top;
+    const bottom = last.getBoundingClientRect().bottom;
+    let dy = 0;
+    if (bottom - top > floor - lid || bottom > floor) dy = bottom - floor;
+    else if (top < lid) dy = top - lid;
+    if (Math.abs(dy) >= 1) scrollBy({ top: dy, behavior: motion() });
+  }
 
   function answer(opt) {
+    if (performance.now() < qz.open) return;
     const step = opt.closest(".quiz__step");
     if (step.classList.contains("is-answered")) {
       say("Diese Frage ist schon beantwortet.");
@@ -832,10 +909,11 @@
     }
     opt.classList.add("is-chosen");
     const verdict = $(".quiz__verdict", step);
-    verdict.textContent = i === 1 ? (ok ? "Richtig: Der Satz steht so im Text." : "Nicht ganz: Der Satz steht so im Text.") : ok ? "Richtig." : "Nicht ganz.";
+    verdict.textContent = i === 1 ? (ok ? "Richtig. So steht es im Text oben." : "Der Satz stimmt. So steht es im Text oben.") : ok ? "Richtig." : "Die richtige Antwort ist markiert.";
     verdict.classList.toggle("is-yes", ok);
     verdict.classList.toggle("is-no", !ok);
-    $(".quiz__fb", step).hidden = false;
+    const fb = $(".quiz__fb", step);
+    fb.hidden = false;
     if (ok) qz.right += 1;
     state.run[5] = qz.right * 50;
     renderHud();
@@ -845,16 +923,29 @@
       meterNum.textContent = "CHF 250’000";
     }
     const quote = $(".quiz__quote", step);
+    say(quote ? `${verdict.textContent} ${quote.textContent}` : verdict.textContent);
     if (i < steps.length - 1) {
-      say(`${verdict.textContent} ${quote ? quote.textContent : ""}`);
-      steps[i + 1].hidden = false;
-      $(".opt", steps[i + 1]).focus({ preventScroll: true });
-      steps[i + 1].scrollIntoView({ block: "nearest", behavior: motion() });
+      const next = $(".quiz__next", step);
+      next.hidden = false;
+      qz.lock = performance.now() + 600;
+      bring(i === 0 ? meter : fb, fb);
+      next.focus({ preventScroll: true });
       return;
     }
-    say(`${verdict.textContent} ${quote.textContent}`);
     const pts = qz.right * 50;
-    finishLevel(5, pts, qz.right === 3, "Level geschafft", `${qz.right} von 3 Antworten richtig. +${pts} Punkte${qz.right === 3 ? " · Abzeichen Paragrafen-Fuchs" : ""}.`);
+    const all = qz.right === 3;
+    finishLevel(5, pts, all, all ? "Level geschafft" : "Level beendet", `${qz.right} von 3 Antworten richtig. ${gain(pts, all && "Paragrafen-Fuchs")}`);
+  }
+
+  function nextQuestion(b) {
+    const step = b.closest(".quiz__step");
+    const next = steps[steps.indexOf(step) + 1];
+    if (performance.now() < qz.lock || !next || !step.classList.contains("is-answered")) return;
+    b.hidden = true;
+    next.hidden = false;
+    qz.open = performance.now() + 600;
+    next.scrollIntoView({ block: "start", behavior: motion() });
+    $(".opt", next).focus({ preventScroll: true });
   }
 
   function resetLevel(n) {
@@ -878,6 +969,7 @@
       Object.assign(match, { pick: null, wrong: 0, got: 0 });
       l3.classList.remove("is-picking");
       chipBox.classList.remove("is-done");
+      measure();
       chips.forEach((c) => {
         c.classList.remove("is-used");
         c.removeAttribute("aria-label");
@@ -893,18 +985,24 @@
     }
     if (n === 4) {
       rc.denied = 0;
+      rc.clock = START;
       setRole("lead", true);
       logList.replaceChildren(logEmpty);
       areaEls.forEach((el) => el.classList.remove("is-open", "is-denied"));
     }
     if (n === 5) {
       qz.right = 0;
+      qz.lock = 0;
+      qz.open = 0;
       meter.classList.remove("is-full");
       meterNum.textContent = "?";
       steps.forEach((step, i) => {
         step.hidden = i > 0;
         step.classList.remove("is-answered");
         $(".quiz__fb", step).hidden = true;
+        $$(".quiz__next", step).forEach((b) => {
+          b.hidden = false;
+        });
         for (const o of $$(".opt", step)) {
           o.classList.remove("is-right", "is-wrong", "is-chosen");
           $(".opt__mark", o).textContent = "";
@@ -961,32 +1059,40 @@
       say("Neue Mission. Level 1 von 5: Datenlecks.");
     },
     calm() {
+      closeMenu(true);
       if (reduce.matches) {
         applyCalm();
         say("Ohne Zeitdruck bleibt an, weil Ihr Gerät reduzierte Bewegung verlangt.");
         return;
       }
       state.slow = !state.slow;
+      say(state.slow ? "Ohne Zeitdruck: an." : "Ohne Zeitdruck: aus.");
       applyCalm();
       if (game.on) play();
-      say(state.slow ? "Ohne Zeitdruck: an." : "Ohne Zeitdruck: aus.");
+    },
+    calmplay() {
+      if (!calm()) {
+        state.slow = true;
+        say("Ohne Zeitdruck: an.");
+        applyCalm();
+      }
+      play();
     },
     sound() {
       toggleSound();
     },
-    scenes(b) {
-      sc.on = !sc.on;
-      b.setAttribute("aria-pressed", String(sc.on));
+    anim() {
+      state.anim = !state.anim;
+      root.classList.toggle("no-anim", !state.anim);
+      for (const b of $$('[data-act="anim"]')) b.setAttribute("aria-pressed", String(state.anim));
       syncScenes();
-      say(sc.on ? "Animation an." : "Animation aus.");
-    },
-    demo(b) {
-      demo.on = !demo.on;
-      b.setAttribute("aria-pressed", String(demo.on));
       demo.hold = false;
       clearTimeout(demo.idle);
       syncDemo();
-      say(demo.on ? "Live-Cursor an." : "Live-Cursor aus.");
+      say(state.anim ? "Animation an." : "Animation aus.");
+    },
+    nextq(b) {
+      nextQuestion(b);
     },
     attempt() {
       tryOne();
@@ -1021,10 +1127,10 @@
 
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape" && !menu.hidden) {
-      closeMenu(true);
+      closeMenu(menu.contains(document.activeElement));
       return;
     }
-    if (!game.on || e.altKey || e.ctrlKey || e.metaKey || !/^[123]$/.test(e.key)) return;
+    if (!game.on || game.paused || e.altKey || e.ctrlKey || e.metaKey || !/^[123]$/.test(e.key) || !arena.contains(document.activeElement)) return;
     e.preventDefault();
     grabLane(Number(e.key) - 1);
   });
@@ -1033,6 +1139,7 @@
   const sizer = new ResizeObserver(measure);
   sizer.observe(notice);
   sizer.observe(hud);
+  sizer.observe(chipBox);
 
   root.classList.add("q-ready");
   applyCalm();
