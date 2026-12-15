@@ -8,9 +8,9 @@ import { createPost } from "./post.js";
 
 const root = document.documentElement;
 const TIERS = [
-  { dpr: 1, particles: 9000, particleSize: 0.075, streams: 900, stars: 900, terrain: 110, mist: 1, shards: 14, bloom: false, bloomScale: 0.5, samples: 0 },
-  { dpr: 1.25, particles: 18000, particleSize: 0.06, streams: 1500, stars: 1400, terrain: 150, mist: 2, shards: 22, bloom: true, bloomScale: 0.5, samples: 0 },
-  { dpr: 1.5, particles: 34000, particleSize: 0.05, streams: 2400, stars: 2000, terrain: 220, mist: 3, shards: 32, bloom: true, bloomScale: 0.75, samples: 4 },
+  { fbm: 2, dpr: 1, particles: 9000, particleSize: 0.075, streams: 900, stars: 900, terrain: 110, mist: 1, shards: 14, bloom: false, bloomScale: 0.5, samples: 0 },
+  { fbm: 2, dpr: 1.25, particles: 18000, particleSize: 0.06, streams: 1500, stars: 1400, terrain: 150, mist: 2, shards: 22, bloom: true, bloomScale: 0.5, samples: 0 },
+  { fbm: 4, dpr: 1.5, particles: 34000, particleSize: 0.05, streams: 2400, stars: 2000, terrain: 220, mist: 3, shards: 32, bloom: true, bloomScale: 0.75, samples: 4 },
 ];
 
 function pickTier() {

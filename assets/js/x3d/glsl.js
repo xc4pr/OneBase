@@ -1,5 +1,8 @@
 // Shared GLSL snippets: 3D simplex noise (Ashima Arts / Stefan Gustavson, MIT), hashing and the scene fog.
 export const NOISE = /* glsl */ `
+#ifndef FBM_OCT
+#define FBM_OCT 4
+#endif
 vec3 mod289(vec3 x) { return x - floor(x * (1.0 / 289.0)) * 289.0; }
 vec4 mod289(vec4 x) { return x - floor(x * (1.0 / 289.0)) * 289.0; }
 vec4 permute(vec4 x) { return mod289(((x * 34.0) + 10.0) * x); }
@@ -45,7 +48,7 @@ float snoise(vec3 v) {
 }
 float fbm(vec3 p) {
   float s = 0.0, a = 0.5;
-  for (int i = 0; i < 4; i++) { s += a * snoise(p); p = p * 2.03 + 1.7; a *= 0.5; }
+  for (int i = 0; i < FBM_OCT; i++) { s += a * snoise(p); p = p * 2.03 + 1.7; a *= 0.5; }
   return s;
 }
 float hash12(vec2 p) {

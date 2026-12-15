@@ -91,7 +91,10 @@ varying vec3 vNormal;
 void main() {
   vec3 n = normalize(vNormal);
   vec3 v = normalize(cameraPosition - vWorld);
-  float grain = snoise(vWorld * 0.35) * 0.12 + snoise(vWorld * 1.7) * 0.05;
+  float grain = snoise(vWorld * 0.35) * 0.12;
+#if FBM_OCT > 2
+  grain += snoise(vWorld * 1.7) * 0.05;
+#endif
   float snow = smoothstep(0.58, 0.84, n.y + grain);
   vec3 rock = vec3(0.012, 0.016, 0.028);
   vec3 snowCol = vec3(0.095, 0.12, 0.195);
@@ -156,13 +159,15 @@ export function createTerrain(tier, shared) {
   geo.setIndex(index);
   geo.computeVertexNormals();
   const uniforms = { ...shared.fog, uMoonDir: shared.moonDir, uGlow: { value: 0.4 }, uTime: shared.time };
-  const ground = new THREE.Mesh(geo, new THREE.ShaderMaterial({ uniforms, vertexShader: vertex, fragmentShader: fragment }));
+  const defines = { FBM_OCT: shared.fbm };
+  const ground = new THREE.Mesh(geo, new THREE.ShaderMaterial({ uniforms, defines, vertexShader: vertex, fragmentShader: fragment }));
   group.add(ground);
 
   const mists = [];
   const mistUniforms = { ...shared.fog, uTime: shared.time, uAlpha: { value: 0.5 } };
   const mistMat = new THREE.ShaderMaterial({
     uniforms: mistUniforms,
+    defines,
     vertexShader: /* glsl */ `varying vec3 vWorld; varying vec2 vUv; void main() { vUv = uv; vec4 w = modelMatrix * vec4(position, 1.0); vWorld = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`,
     fragmentShader: mistFragment,
     transparent: true,

@@ -30,6 +30,7 @@ export async function createWorld({ tier, progress, calm }) {
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(40, 1, 0.05, 1200);
   const shared = {
+    fbm: tier.fbm,
     time: { value: 0 },
     pixel: { value: 1 },
     pointScale: { value: 600 },

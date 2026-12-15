@@ -82,7 +82,7 @@ export function iceMaterial(shared, range) {
     uGlow: { value: 0.3 },
     uOpacity: { value: 0.92 },
   };
-  const mat = new THREE.ShaderMaterial({ uniforms, vertexShader: ICE_VERTEX, fragmentShader: ICE_FRAGMENT, transparent: true, depthWrite: false });
+  const mat = new THREE.ShaderMaterial({ uniforms, defines: { FBM_OCT: shared.fbm }, vertexShader: ICE_VERTEX, fragmentShader: ICE_FRAGMENT, transparent: true, depthWrite: false });
   return mat;
 }
 
