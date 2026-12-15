@@ -71,7 +71,7 @@ export async function createEngine({ canvas, onProgress }) {
 
   function draw(dt) {
     const before = smooth;
-    smooth += (timeline.t - smooth) * (calm() ? 1 : 1 - Math.exp(-dt * 5.5));
+    smooth += (timeline.t - smooth) * (calm() ? 1 : 1 - Math.exp(-dt * 3.2));
     if (Math.abs(timeline.t - smooth) < 0.0005) smooth = timeline.t;
     speed += ((smooth - before) / Math.max(dt, 1e-3) - speed) * Math.min(1, dt * 6);
     state = world.update({ t: smooth, dt, time, speed });

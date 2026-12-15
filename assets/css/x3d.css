@@ -11,6 +11,8 @@
   --plate: rgba(11, 14, 21, 0.8);
   --plate-line: rgba(74, 229, 253, 0.32);
   --x3d-item-bottom: calc(var(--hud-pad) + var(--hud-bar) + 1.5rem);
+  /* scroll pace of the 3D stations: 1 = short, higher = more scrolling per station */
+  --x3d-pace: 1.6;
 }
 
 html:not(.x3d) .x3d-only {
@@ -359,27 +361,27 @@ html.x3d [data-x3d-layer].is-on :is(a, button) {
 }
 
 .x3d-spacer {
-  height: 100vh;
+  height: calc(100vh * var(--x3d-pace));
 }
 
 .x3d-spacer[data-station="hero"] {
-  height: 190vh;
+  height: calc(50vh + 140vh * var(--x3d-pace));
 }
 
 .x3d-spacer[data-station="problem"] {
-  height: 75vh;
+  height: calc(75vh * var(--x3d-pace));
 }
 
 .x3d-spacer[data-station="solution"] {
-  height: 175vh;
+  height: calc(175vh * var(--x3d-pace));
 }
 
 .x3d-spacer[data-station="hall"] {
-  height: 50vh;
+  height: calc(50vh * var(--x3d-pace));
 }
 
 .x3d-spacer[data-station="closing"] {
-  height: 120vh;
+  height: calc(120vh * var(--x3d-pace));
 }
 
 /* ---------- shared text styles over the scene ---------- */
@@ -644,7 +646,7 @@ html.x3d #ende.is-on .claim__text {
 html.x3d #vorschau {
   position: relative;
   z-index: 3;
-  padding-block: 18vh 12vh;
+  padding-block: calc(18vh * var(--x3d-pace)) calc(12vh * var(--x3d-pace));
   background: none;
 }
 

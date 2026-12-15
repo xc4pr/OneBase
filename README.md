@@ -19,19 +19,19 @@ The scene is built in code when the page loads: no models, textures or sound fil
 | Station | Scroll range (1440 x 900) | Scene | Text on screen |
 |---|---|---|---|
 | Loading screen | before scrolling | Light lines draw the OneBase "1" as a wireframe, a counter runs to 100 %, then "Eintreten" | Loader caption, "Sound: Off / On", "Ohne 3D lesen" |
-| Hero | 0 to 11 % | Night alpine ridge with mist and stars; the OneBase monolith (the "1" of the logo on its base plate) made of ice blocks with edges glowing from cyan to violet; the camera circles slowly | Logo top left, "Manifest" with the headline top right, scroll hint and sound bottom left, school-project note bottom right |
-| Problem | 11 to 30 % (3 beats) | The monolith breaks into four blocks (Kunden, Rechnungen, Buchhaltung, Personal) and data particles flow away in three streams (KI-Tool, Cloud im Ausland, Excel) | Problem heading, one problem card per stream |
-| Solution | 30 to 44 % | The streams turn back, the blocks snap into place, the monolith lights up, a neon ring opens and the camera flies through it into the vault | Solution heading |
-| Vault hall | 44 to 77 % (8 beats) | Round pedestal with a particle sculpture that morphs: shield, key, AI chip, stethoscope, calculator, scales, ID card, paragraph sign | Section heading and one short statement per topic; "Thema" opens the full section text |
-| Preview | 77 to 90 % | The camera pulls back; the sample dashboard appears as a hologram panel over the scene, with its "Beispieldaten" strip | Preview heading, lead, dashboard, caption |
+| Hero | 0 to 12 % | Night alpine ridge with mist and stars; the OneBase monolith (the "1" of the logo on its base plate) made of ice blocks with edges glowing from cyan to violet; the camera circles slowly | Logo top left, "Manifest" with the headline top right, scroll hint and sound bottom left, school-project note bottom right |
+| Problem | 12 to 31 % (3 beats) | The monolith breaks into four blocks (Kunden, Rechnungen, Buchhaltung, Personal) and data particles flow away in three streams (KI-Tool, Cloud im Ausland, Excel) | Problem heading, one problem card per stream |
+| Solution | 31 to 46 % | The streams turn back, the blocks snap into place, the monolith lights up, a neon ring opens and the camera flies through it into the vault | Solution heading |
+| Vault hall | 46 to 80 % (8 beats) | Round pedestal with a particle sculpture that morphs: shield, key, AI chip, stethoscope, calculator, scales, ID card, paragraph sign | Section heading and one short statement per topic; "Thema" opens the full section text |
+| Preview | 80 to 90 % | The camera pulls back; the sample dashboard appears as a hologram panel over the scene, with its "Beispieldaten" strip | Preview heading, lead, dashboard, caption |
 | Closing | 90 to 100 % | The camera rises through the ceiling, the particles form a ring in the night sky | Claim, then the footer and the bonus area |
 
-On a phone the preview takes longer because the dashboard stacks (about 71 to 90 %).
+On a phone the preview takes a little longer because the dashboard stacks (about 76 to 89 %). The scroll pace is one CSS variable, `--x3d-pace` in `assets/css/x3d.css` (1.6 now): higher values mean more scrolling per station, the ratios stay the same.
 
 How it works:
 
 - `index.html` marks every scroll step with `data-x3d-beat`. Sections with `data-x3d-layer` become fixed layers over the scene; the timeline (`assets/js/x3d/timeline.js`) adds an empty spacer per beat to give it scroll length (heights in `assets/css/x3d.css`, `.x3d-spacer`). The beat under the middle of the screen is active: it and its layer get `.is-on`, which fades its text in. The preview scrolls normally over the scene. In 3D mode the law section is moved in front of the preview so that keyboard order matches what you see; the reading page and the quest keep the original order.
-- The native scroll bar stays. The camera follows the scroll position with a little smoothing; nothing hijacks scrolling.
+- The native scroll bar stays. The camera glides after the scroll position with some smoothing; nothing hijacks scrolling.
 - Postprocessing: bloom, film grain, vignette, and chromatic aberration only during fast transitions and the two flashes (into the hall and out of it).
 - Quality adapts to the device: pixel ratio at most 1.5 (1.25 or 1 on phones), fewer particles and no bloom on weak devices. If frames stay slow, the page lowers the resolution, then turns bloom off, then draws fewer particles. Rendering pauses while the tab is hidden.
 - Sound is off by default. "Sound: On" synthesises a quiet ambient bed and short cues with the Web Audio API after a click; there are no audio files.
