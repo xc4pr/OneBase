@@ -78,7 +78,7 @@ html.x3d :is(h1, h2, h3)[tabindex="-1"]:focus {
   padding: 0 0.85rem;
   border: 0;
   border-radius: 0;
-  background: rgba(11, 14, 21, 0.8);
+  background: rgba(11, 14, 21, 0.9);
   color: var(--text);
   font-family: var(--hud);
   font-size: 0.8125rem;
@@ -122,7 +122,7 @@ html.x3d :is(h1, h2, h3)[tabindex="-1"]:focus {
 }
 
 .x3d-btn:disabled:hover {
-  background: rgba(11, 14, 21, 0.8);
+  background: rgba(11, 14, 21, 0.9);
   color: var(--text);
 }
 
@@ -304,6 +304,8 @@ html.x3d-loading :is(.x3d-tags, .x3d-hall, .x3d-close) {
   right: var(--hud-pad);
   bottom: calc(var(--hud-pad) + 0.8rem);
   max-width: min(18rem, 46vw);
+  padding: 0.3rem 0.5rem;
+  background: rgba(11, 14, 21, 0.85);
   color: var(--hud-text);
   font-family: var(--hud);
   font-size: 0.75rem;

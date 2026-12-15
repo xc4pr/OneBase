@@ -31,9 +31,10 @@
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
-  padding: 0.2rem 0.55rem 0.2rem 0.1rem;
-  background: rgba(11, 14, 21, 0.55);
-  color: var(--hud-text);
+  padding: 0.2rem 0.55rem 0.2rem 0.35rem;
+  background: rgba(11, 14, 21, 0.88);
+  box-shadow: inset 0 0 0 1px rgba(238, 241, 248, 0.08);
+  color: var(--text);
   font-family: var(--hud);
   font-size: 0.6875rem;
   font-weight: 500;
@@ -50,8 +51,8 @@
   height: 0.4rem;
   flex: none;
   border-radius: 50%;
-  background: currentColor;
-  box-shadow: 0 0 0.5rem currentColor;
+  background: var(--tag);
+  box-shadow: 0 0 0.5rem var(--tag);
 }
 
 .x3d-tag::after {
@@ -59,15 +60,16 @@
   width: 1rem;
   height: 1px;
   flex: none;
-  background: linear-gradient(90deg, currentColor, transparent);
+  background: linear-gradient(90deg, var(--tag), transparent);
 }
 
+/* the colour marks the kind of label; the text itself stays light for contrast */
 .x3d-tag--stream {
-  color: var(--magenta);
+  --tag: var(--magenta);
 }
 
 .x3d-tag--block {
-  color: var(--cyan);
+  --tag: var(--cyan);
 }
 
 /* ---------- hall navigation ---------- */
