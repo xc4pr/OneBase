@@ -12,7 +12,7 @@
   --plate-line: rgba(74, 229, 253, 0.32);
   --x3d-item-bottom: calc(var(--hud-pad) + var(--hud-bar) + 1.5rem);
   /* scroll pace of the 3D stations: 1 = short, higher = more scrolling per station */
-  --x3d-pace: 1.6;
+  --x3d-pace: 2;
 }
 
 html:not(.x3d) .x3d-only {
@@ -136,6 +136,7 @@ html.x3d :is(h1, h2, h3)[tabindex="-1"]:focus {
   z-index: 50;
   display: none;
   place-items: center;
+  overflow-y: auto;
   padding: var(--hud-pad);
   background:
     radial-gradient(48rem 34rem at 50% 42%, rgba(91, 140, 255, 0.12), transparent 70%),
@@ -161,7 +162,7 @@ html.x3d-loading .x3d-loader {
 }
 
 .x3d-loader__mark {
-  width: min(15rem, 58vw);
+  width: min(15rem, 58vw, 34vh);
   height: auto;
   overflow: visible;
   filter: drop-shadow(0 0 0.3rem rgba(74, 229, 253, 0.7)) drop-shadow(0 0 1.1rem rgba(207, 107, 255, 0.35));

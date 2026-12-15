@@ -4,7 +4,9 @@
 // (the section is a fixed layer) and get an empty spacer in the page flow that provides their scroll
 // length; other beats (the preview) scroll normally. The beat under the middle of the viewport is
 // active: it and its layer get .is-on, <html> gets data-x3d-station, and "beat" is emitted.
-// t = active index + local progress (0..1) drives the camera.
+// t = index + local progress (0..1) of the scroll position drives the camera. While the 3D view is live
+// (timeline.follow), the engine calls show() with the camera's smoothed position, so texts change
+// when the camera arrives, not when the finger does.
 import { emit } from "./bus.js";
 
 const root = document.documentElement;
@@ -18,11 +20,13 @@ export const timeline = {
   active: -1,
   local: 0,
   t: 0,
+  follow: false,
   mounted: false,
   mount,
   unmount,
   measure,
   update,
+  show,
   goTo,
   beatOf,
 };
@@ -110,6 +114,7 @@ function unmount() {
     moved = null;
   }
   delete root.dataset.x3dStation;
+  timeline.follow = false;
   timeline.mounted = false;
   timeline.active = -1;
 }
@@ -140,8 +145,16 @@ function update() {
   local = clamp(local, 0, 1);
   timeline.local = local;
   timeline.t = index + local;
+  if (!timeline.follow) show(timeline.t);
+}
+
+// Marks the beat at position t as active: classes, --p, data-x3d-station and the "beat" event.
+function show(t) {
+  const beats = timeline.beats;
+  if (!timeline.mounted || !beats.length) return;
+  const index = clamp(Math.floor(t), 0, beats.length - 1);
   const b = beats[index];
-  b.el.style.setProperty("--p", local.toFixed(3));
+  b.el.style.setProperty("--p", clamp(t - index, 0, 1).toFixed(3));
 
   if (index === timeline.active) return;
   const prev = timeline.active;
@@ -189,7 +202,14 @@ function goTo(i, { smooth = true } = {}) {
   const b = timeline.beats[clamp(i, 0, timeline.beats.length - 1)];
   if (!b) return;
   const top = b.index === 0 ? 0 : b.start + (b.end - b.start) * (b.layer ? 0.3 : 0) - vh * (b.layer ? 0.5 : 0.15);
-  scrollTo({ top: Math.max(0, top), behavior: smooth && !calm.matches ? "smooth" : "instant" });
+  const instant = !smooth || calm.matches;
+  scrollTo({ top: Math.max(0, top), behavior: instant ? "instant" : "smooth" });
+  // A jump (for example keyboard focus far away) moves the camera at once instead of flying past every station.
+  if (instant) {
+    update();
+    emit("snap");
+    if (timeline.follow) show(timeline.t);
+  }
 }
 
 function onFocus(e) {

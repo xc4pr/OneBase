@@ -2,7 +2,7 @@
 // renders through the postprocessing chain and reports HUD anchors on the bus after every frame.
 import * as THREE from "three";
 import { timeline } from "./timeline.js";
-import { emit } from "./bus.js";
+import { emit, on } from "./bus.js";
 import { createWorld } from "./world.js";
 import { createPost } from "./post.js";
 
@@ -62,6 +62,19 @@ export async function createEngine({ canvas, onProgress }) {
   post.render(0);
   onProgress(1);
 
+  // The camera follows the scroll position like a critically damped spring with a speed limit
+  // (beats per second), so a fast flick becomes a calm flight instead of a jump.
+  const RATE = 2.2;
+  const ACCEL = 4 * RATE;
+  const MAX_SPEED = 0.8;
+  let vel = 0;
+  const snapNow = () => {
+    smooth = timeline.t;
+    vel = 0;
+    timeline.show(smooth);
+  };
+  on("snap", snapNow);
+
   let raf = 0;
   let last = 0;
   let running = false;
@@ -71,8 +84,20 @@ export async function createEngine({ canvas, onProgress }) {
 
   function draw(dt) {
     const before = smooth;
-    smooth += (timeline.t - smooth) * (calm() ? 1 : 1 - Math.exp(-dt * 3.2));
-    if (Math.abs(timeline.t - smooth) < 0.0005) smooth = timeline.t;
+    const target = timeline.t;
+    if (calm()) {
+      smooth = target;
+      vel = 0;
+    } else {
+      const want = Math.max(-MAX_SPEED, Math.min(MAX_SPEED, (target - smooth) * RATE));
+      vel += (want - vel) * (1 - Math.exp(-dt * ACCEL));
+      smooth += vel * dt;
+      if (Math.sign(target - before) !== Math.sign(target - smooth) || (Math.abs(target - smooth) < 0.0005 && Math.abs(vel) < 0.01)) {
+        smooth = target;
+        vel = 0;
+      }
+    }
+    timeline.show(smooth);
     speed += ((smooth - before) / Math.max(dt, 1e-3) - speed) * Math.min(1, dt * 6);
     state = world.update({ t: smooth, dt, time, speed });
     post.set({ ...state, ca: calm() ? 0 : state.ca, time });
@@ -98,6 +123,7 @@ export async function createEngine({ canvas, onProgress }) {
         for (let i = 0; i < steps; i++) {
           time += 1 / 30;
           smooth = timeline.t;
+          vel = 0;
           draw(1 / 30);
         }
       },
@@ -154,9 +180,7 @@ export async function createEngine({ canvas, onProgress }) {
     start,
     stop,
     resize,
-    snap() {
-      smooth = timeline.t;
-    },
+    snap: snapNow,
     dispose() {
       stop();
       removeEventListener("resize", onResize);

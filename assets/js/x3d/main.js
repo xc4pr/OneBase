@@ -112,6 +112,7 @@ function goLive() {
   if (live || !engine || !is3d()) return;
   live = true;
   root.classList.add("x3d-live");
+  timeline.follow = true;
   engine.snap();
   engine.start();
   if (soundWanted()) audio.enable();
@@ -156,6 +157,7 @@ function leave3d({ focus = true } = {}) {
   if (!is3d()) return;
   const cur = timeline.beats[timeline.active];
   const section = cur ? cur.layer || cur.el.closest("section, header") || cur.el : null;
+  timeline.follow = false;
   if (live) {
     live = false;
     engine?.stop();
