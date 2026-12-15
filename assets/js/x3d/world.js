@@ -111,7 +111,7 @@ export async function createWorld({ tier, progress, calm }) {
       o.rot = 0;
     } else {
       o.center.copy(hall.center);
-      o.scale = i === 0 ? 1 : 1;
+      o.scale = 1;
       o.rot = sculptRot;
     }
     return o;
@@ -133,6 +133,7 @@ export async function createWorld({ tier, progress, calm }) {
     const tPortal = S.solution.first + 0.86;
     const tRise = S.closing.first + 0.3;
     const inHall = t >= tPortal && t < tRise;
+    const topicFrac = (hl * S.hall.count) % 1;
     if (t < S.problem.first && !calm()) theta += dt * 0.025;
 
     // camera-relative basis for the problem layout (fixed once the hero orbit stops)
@@ -194,7 +195,7 @@ export async function createWorld({ tier, progress, calm }) {
     flow += dt * (0.12 + (-0.32 - 0.12) * ease(range(sol, 0, 0.12)));
     const L = 15 * clamp(aspect, 0.5, 1.25);
     streams.setPaths(CORE, [
-      { p1: tmp.copy(CORE).addScaledVector(right, -L * 0.35).addScaledVector(up, 5).addScaledVector(back, 1.5).clone(), p2: tmp.copy(CORE).addScaledVector(right, -L).addScaledVector(up, 4).addScaledVector(back, -6).clone() },
+      { p1: tmp.copy(CORE).addScaledVector(right, -L * 0.35).addScaledVector(up, 3).addScaledVector(back, 1.5).clone(), p2: tmp.copy(CORE).addScaledVector(right, -L).addScaledVector(up, 0.5).addScaledVector(back, -4).clone() },
       { p1: tmp.copy(CORE).addScaledVector(right, L * 0.35).addScaledVector(up, 6).clone(), p2: tmp.copy(CORE).addScaledVector(right, L).addScaledVector(up, 7).addScaledVector(back, -10).clone() },
       { p1: tmp.copy(CORE).addScaledVector(right, L * 0.1).addScaledVector(up, -0.5).addScaledVector(back, 2).clone(), p2: tmp.copy(CORE).addScaledVector(right, L * 0.6).addScaledVector(up, -4).addScaledVector(back, 6).clone() },
     ]);
@@ -204,7 +205,7 @@ export async function createWorld({ tier, progress, calm }) {
     portal.update({ open: ease(range(sol, 0.38, 0.62)), glow: 0.3 + bump(sol, 0.72, 0.1), time });
 
     // ---- hall and sculpture ----
-    hall.update({ time, pulse: 0.3 * bump(hl * 8 - Math.floor(hl * 8), 0.8, 0.15) + 0.25 * ease(range(sol, 0.86, 1)) });
+    hall.update({ time, pulse: 0.3 * bump(topicFrac, 0.8, 0.15) + 0.25 * ease(range(sol, 0.86, 1)) });
     const hallStart = S.hall.first;
     let shape;
     if (t < hallStart + 0.3) shape = range(t, tPortal, hallStart + 0.3);
@@ -233,7 +234,13 @@ export async function createWorld({ tier, progress, calm }) {
     sky.update({ band: inHall ? 0.3 : 1, stars: inHall ? 0.7 : 1 }, camera);
 
     // ---- HUD anchors ----
-    for (let i = 0; i < 3; i++) project(streams.anchor(i, 0.7, tmp), anchors[i], inHall ? 0 : on[i]);
+    // stream labels sit on the farthest point of each stream that is still well inside the picture
+    for (let i = 0; i < 3; i++) {
+      for (const st of [0.72, 0.6, 0.48, 0.38, 0.3]) {
+        project(streams.anchor(i, st, tmp), anchors[i], inHall ? 0 : on[i]);
+        if (Math.abs(tmp2.x) < 0.8 && Math.abs(tmp2.y) < 0.8) break;
+      }
+    }
     const tagAlpha = drift * (1 - ease(range(sol, 0, 0.2)));
     for (let i = 0; i < 4; i++) project(monolith.anchor(i, tmp), anchors[3 + i], inHall ? 0 : tagAlpha);
 
@@ -241,7 +248,7 @@ export async function createWorld({ tier, progress, calm }) {
     return {
       flash: flash * 0.85,
       ca: clamp(flash * 1.3 + Math.max(0, Math.abs(speed) - 0.45) * 0.7, 0, 1.3),
-      bloom: inHall ? 0.7 + 0.2 * bump(hl * 8 - Math.floor(hl * 8), 0.8, 0.15) : 0.8 + 0.35 * glow,
+      bloom: inHall ? 0.7 + 0.2 * bump(topicFrac, 0.8, 0.15) : 0.8 + 0.35 * glow,
       exposure: 1,
       vignette: 0.55,
       anchors,

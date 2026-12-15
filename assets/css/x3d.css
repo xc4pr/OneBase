@@ -78,7 +78,7 @@ html.x3d :is(h1, h2, h3)[tabindex="-1"]:focus {
   padding: 0 0.85rem;
   border: 0;
   border-radius: 0;
-  background: rgba(11, 14, 21, 0.6);
+  background: rgba(11, 14, 21, 0.8);
   color: var(--text);
   font-family: var(--hud);
   font-size: 0.8125rem;
@@ -122,7 +122,7 @@ html.x3d :is(h1, h2, h3)[tabindex="-1"]:focus {
 }
 
 .x3d-btn:disabled:hover {
-  background: rgba(11, 14, 21, 0.6);
+  background: rgba(11, 14, 21, 0.8);
   color: var(--text);
 }
 
@@ -488,7 +488,13 @@ html.x3d [data-x3d-long] {
 }
 
 html[data-x3d-station="hall"] {
-  --x3d-item-bottom: calc(var(--hud-pad) + var(--hud-bar) + 4.75rem);
+  --x3d-item-bottom: calc(var(--hud-pad) + var(--hud-bar) + 5.75rem);
+}
+
+@media (max-width: 28em) {
+  html[data-x3d-station="hall"] {
+    --x3d-item-bottom: calc(var(--hud-pad) + var(--hud-bar) + 7.25rem);
+  }
 }
 
 html.x3d .law__amount[data-reveal] {
@@ -632,6 +638,23 @@ html.x3d #vorschau {
   z-index: 3;
   padding-block: 18vh 12vh;
   background: none;
+}
+
+/* the heading scrolls in over the bright hall floor: give it a soft dark plate */
+html.x3d #vorschau > .container:first-child {
+  position: relative;
+  isolation: isolate;
+}
+
+html.x3d #vorschau > .container:first-child::before {
+  content: "";
+  position: absolute;
+  inset: -1.5rem -2rem;
+  z-index: -1;
+  border-radius: 1.5rem;
+  background: rgba(11, 14, 21, 0.8);
+  filter: blur(14px);
+  pointer-events: none;
 }
 
 html.x3d .footer {
