@@ -1,0 +1,231 @@
+/* 3D mode: HUD and overlays (hud.js). Decoration only, no text here; every label
+   is read by hud.js from index.html. Loaded after x3d.css so it can override it. */
+
+/* ---------- text scramble ---------- */
+
+.x3d-scramble-hide,
+.x3d-scramble-hide * {
+  color: transparent !important;
+  text-shadow: none !important;
+}
+
+.x3d-scramble-ghost {
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- anchored tags ---------- */
+
+.x3d-tags {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.x3d-tag {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.2rem 0.55rem 0.2rem 0.35rem;
+  background: rgba(11, 14, 21, 0.88);
+  box-shadow: inset 0 0 0 1px rgba(238, 241, 248, 0.08);
+  color: var(--text);
+  font-family: var(--hud);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+.x3d-tag::before {
+  content: "";
+  width: 0.4rem;
+  height: 0.4rem;
+  flex: none;
+  border-radius: 50%;
+  background: var(--tag);
+  box-shadow: 0 0 0.5rem var(--tag);
+}
+
+.x3d-tag::after {
+  content: "";
+  width: 1rem;
+  height: 1px;
+  flex: none;
+  background: linear-gradient(90deg, var(--tag), transparent);
+}
+
+/* the colour marks the kind of label; the text itself stays light for contrast */
+.x3d-tag--stream {
+  --tag: var(--magenta);
+}
+
+.x3d-tag--block {
+  --tag: var(--cyan);
+}
+
+/* ---------- hall navigation ---------- */
+
+.x3d-hall {
+  position: fixed;
+  left: 50%;
+  bottom: calc(var(--hud-pad) + var(--hud-bar) + 1.5rem);
+  z-index: 31;
+  display: none;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.3rem;
+  transform: translateX(-50%);
+  border: 1px solid var(--plate-line);
+  background: var(--plate);
+  clip-path: polygon(0.6rem 0, 100% 0, 100% calc(100% - 0.6rem), calc(100% - 0.6rem) 100%, 0 100%, 0 0.6rem);
+}
+
+html[data-x3d-station="hall"] .x3d-hall {
+  display: inline-flex;
+}
+
+.x3d-hall__prev,
+.x3d-hall__next {
+  min-width: 2.75rem;
+  padding: 0;
+}
+
+.x3d-hall__count {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0 0.3rem;
+  color: var(--hud-text);
+  font-family: var(--hud);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+}
+
+.x3d-hall__sep {
+  color: var(--cyan);
+}
+
+@media (max-width: 28em) {
+  .x3d-hall {
+    bottom: calc(var(--hud-pad) + var(--hud-bar) + 3rem);
+  }
+}
+
+/* ---------- topic overlay ---------- */
+
+.x3d-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: rgba(6, 8, 13, 0.72);
+  opacity: 0;
+  animation: x3d-scrim-in 0.3s ease forwards;
+}
+
+@keyframes x3d-scrim-in {
+  to {
+    opacity: 1;
+  }
+}
+
+html.x3d-panel-open .x3d-hud {
+  z-index: 47;
+}
+
+/* while a topic is open, the close button takes the top right corner */
+html.x3d-panel-open :is(.x3d-hud__read, .x3d-hall) {
+  visibility: hidden;
+}
+
+html.x3d-panel-open .x3d-close {
+  position: fixed;
+  top: var(--hud-pad);
+  right: var(--hud-pad);
+  bottom: auto;
+  left: auto;
+}
+
+html.x3d [data-x3d-beat].is-open {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  margin: auto;
+  width: min(92vw, 40rem);
+  height: fit-content;
+  max-height: 80vh;
+  padding: clamp(1.5rem, 1rem + 2vw, 2.25rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: linear-gradient(165deg, rgba(19, 24, 37, 0.97), rgba(10, 13, 20, 0.97));
+  box-shadow: 0 2rem 5rem rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(74, 229, 253, 0.16);
+  border: 1px solid var(--plate-line);
+  clip-path: polygon(1.1rem 0, 100% 0, 100% calc(100% - 1.1rem), calc(100% - 1.1rem) 100%, 0 100%, 0 1.1rem);
+  opacity: 1 !important;
+  transform: none !important;
+  transition: opacity 0.4s ease, transform 0.4s ease;
+  bottom: 0;
+  top: 0;
+  left: 0;
+  right: 0;
+}
+
+html.x3d [data-x3d-beat].is-open h2,
+html.x3d [data-x3d-beat].is-open h3 {
+  max-width: none;
+  font-size: 1.375rem;
+}
+
+html.x3d [data-x3d-beat].is-open [data-x3d-long] {
+  position: static;
+  width: auto;
+  height: auto;
+  margin: 0 0 1rem;
+  padding: 0;
+  overflow: visible;
+  clip-path: none;
+  white-space: normal;
+}
+
+html.x3d .law__inner.is-open :is(.x3d-head, .law__amount) {
+  position: static;
+  inset: auto;
+  top: auto;
+  left: auto;
+  width: auto;
+  max-width: none;
+  margin: 0 0 1.25rem;
+  opacity: 1 !important;
+  transform: none !important;
+}
+
+html.x3d .law__inner.is-open .x3d-head::before {
+  display: none;
+}
+
+/* ---------- calm: no decorative motion ---------- */
+
+html.x3d-calm .x3d-scrim {
+  animation: none;
+  opacity: 1;
+}
+
+html.x3d-calm [data-x3d-beat].is-open {
+  transition: none;
+}
+
+@media (forced-colors: active) {
+  .x3d-hall,
+  html.x3d [data-x3d-beat].is-open {
+    border: 1px solid CanvasText;
+  }
+}

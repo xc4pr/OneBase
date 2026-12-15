@@ -1,0 +1,156 @@
+/* 3D mode: the product preview (#vorschau) dressed up as a hologram panel.
+   #vorschau is not a fixed layer (see x3d.css), it scrolls over the canvas.
+   Text is read from index.html as-is; this file only adds paint, no copy. */
+
+/* ---------- heading block: HUD text over the scene ---------- */
+
+html.x3d #vorschau .eyebrow,
+html.x3d #vorschau h2,
+html.x3d #vorschau .section__lead {
+  position: relative;
+  text-shadow: 0 0 1.2rem rgba(11, 14, 21, 0.95), 0 0 0.35rem rgba(11, 14, 21, 0.9);
+}
+
+html.x3d #vorschau .eyebrow {
+  color: var(--cyan);
+  font-family: var(--hud);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+}
+
+html.x3d #vorschau .eyebrow::before {
+  content: "// ";
+  color: var(--violet);
+}
+
+html.x3d #vorschau h2 {
+  max-width: 22ch;
+  font-size: clamp(1.5rem, 1.05rem + 1.9vw, 2.5rem);
+}
+
+html.x3d #vorschau .section__lead {
+  color: var(--hud-text);
+  font-size: clamp(1rem, 0.95rem + 0.3vw, 1.125rem);
+}
+
+/* ---------- the dashboard panel itself ---------- */
+
+html.x3d #vorschau .demo {
+  position: relative;
+  z-index: 0;
+}
+
+/* projector glow pooling under the panel, behind the frame, never over any text */
+html.x3d #vorschau .demo::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: 50%;
+  bottom: -1.75rem;
+  width: min(70%, 40rem);
+  height: 7rem;
+  background: radial-gradient(ellipse at center, rgba(166, 243, 255, 0.4), rgba(207, 107, 255, 0.22) 45%, transparent 72%);
+  transform: translateX(-50%);
+  opacity: 1;
+  pointer-events: none;
+}
+
+html.x3d #vorschau.is-on .demo::before {
+  animation: x3d-holo-flicker 0.9s ease-out;
+}
+
+html.x3d #vorschau .demo__frame {
+  box-shadow:
+    0 0 0 1px rgba(74, 229, 253, 0.5),
+    0 0 1.75rem rgba(74, 229, 253, 0.22),
+    0 0 3.5rem rgba(207, 107, 255, 0.18),
+    inset 0 0 2.5rem rgba(207, 107, 255, 0.08),
+    0 2rem 4rem rgba(0, 0, 0, 0.55);
+}
+
+/* faint scanlines, decorative only: low enough alpha that it never meaningfully
+   shifts text or background luminance, so contrast stays intact */
+html.x3d #vorschau .demo__frame::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    180deg,
+    rgba(166, 243, 255, 0.04) 0,
+    rgba(166, 243, 255, 0.04) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+}
+
+/* the sticky "Beispieldaten" strip is a child of .demo__frame: keep it untransformed
+   so position: sticky keeps using the page viewport, not a tilted local box.
+   Only .app (the screen inside the frame) tilts. */
+html.x3d #vorschau .demo__badge {
+  top: calc(var(--hud-pad) + var(--hud-bar));
+}
+
+/* slight perspective tilt on the screen only, straightening as the beat progresses */
+html.x3d #vorschau .app {
+  transform: perspective(70rem) rotateX(calc((1 - min(var(--p, 0), 1)) * 5deg));
+  transform-origin: 50% 100%;
+  transition: transform 0.6s ease;
+}
+
+html.x3d #vorschau .demo__caption {
+  color: var(--hud-text);
+  text-shadow: 0 0 1rem rgba(11, 14, 21, 0.9), 0 0 0.3rem rgba(11, 14, 21, 0.85);
+}
+
+@keyframes x3d-holo-flicker {
+  0% {
+    opacity: 0;
+  }
+  6% {
+    opacity: 1;
+  }
+  10% {
+    opacity: 0.15;
+  }
+  14% {
+    opacity: 1;
+  }
+  19% {
+    opacity: 0.25;
+  }
+  25% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+/* someone who switched 3D on but prefers less motion: flat and still */
+html.x3d-calm #vorschau .app {
+  transform: none;
+  transition: none;
+}
+
+html.x3d-calm #vorschau.is-on .demo::before {
+  animation: none;
+}
+
+@media (max-width: 36em) {
+  html.x3d #vorschau .app {
+    transform: perspective(70rem) rotateX(calc((1 - min(var(--p, 0), 1)) * 3deg));
+  }
+}
+
+@media (forced-colors: active) {
+  html.x3d #vorschau .demo__frame {
+    box-shadow: none;
+    border: 1px solid CanvasText;
+  }
+
+  html.x3d #vorschau .demo__frame::after {
+    display: none;
+  }
+}

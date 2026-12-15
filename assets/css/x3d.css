@@ -1,0 +1,754 @@
+/* 3D mode: active while <html> has .x3d (set by boot.js, removed for the reading page).
+   Layout only depends on classes, never on text length: panels grow with their content. */
+
+:root {
+  --x3d-ink: #0b0e15;
+  --x3d-ink-2: #161922;
+  --hud: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --hud-pad: clamp(1rem, 0.55rem + 1.6vw, 2rem);
+  --hud-bar: 2.75rem;
+  --hud-text: #d3daea;
+  --plate: rgba(11, 14, 21, 0.8);
+  --plate-line: rgba(74, 229, 253, 0.32);
+  --x3d-item-bottom: calc(var(--hud-pad) + var(--hud-bar) + 1.5rem);
+  /* scroll pace of the 3D stations: 1 = short, higher = more scrolling per station */
+  --x3d-pace: 2;
+}
+
+html:not(.x3d) .x3d-only {
+  display: none !important;
+}
+
+html:not(.can-3d) .readbar,
+html.x3d .readbar {
+  display: none;
+}
+
+html.x3d,
+html.x3d body {
+  background: var(--x3d-ink);
+}
+
+html.x3d body {
+  overflow-x: clip;
+}
+
+.x3d-canvas {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  display: block;
+  width: 100%;
+  height: 100vh;
+  pointer-events: none;
+}
+
+html:not(.x3d) .x3d-canvas {
+  display: none;
+}
+
+html.x3d .notice {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+html.x3d :is(.hero__cta, .horizon) {
+  display: none;
+}
+
+/* headings only receive focus from scripts (tabindex="-1"); they are not controls */
+html.x3d :is(h1, h2, h3)[tabindex="-1"]:focus {
+  outline: none;
+}
+
+/* ---------- buttons in brackets ---------- */
+
+.x3d-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6ch;
+  min-height: 2.75rem;
+  margin: 0;
+  padding: 0 0.85rem;
+  border: 0;
+  border-radius: 0;
+  background: rgba(11, 14, 21, 0.9);
+  color: var(--text);
+  font-family: var(--hud);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: color 0.2s ease, background-color 0.2s ease;
+}
+
+.x3d-btn::before,
+.x3d-btn::after {
+  color: var(--cyan);
+  font-weight: 400;
+}
+
+.x3d-btn::before {
+  content: "[";
+}
+
+.x3d-btn::after {
+  content: "]";
+}
+
+.x3d-btn:hover {
+  background: rgba(74, 229, 253, 0.14);
+  color: #fff;
+}
+
+.x3d-btn:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 2px;
+  border-radius: 0;
+}
+
+.x3d-btn:disabled {
+  cursor: default;
+  opacity: 0.4;
+}
+
+.x3d-btn:disabled:hover {
+  background: rgba(11, 14, 21, 0.9);
+  color: var(--text);
+}
+
+/* ---------- loading screen ---------- */
+
+.x3d-loader {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: none;
+  place-items: center;
+  overflow-y: auto;
+  padding: var(--hud-pad);
+  background:
+    radial-gradient(48rem 34rem at 50% 42%, rgba(91, 140, 255, 0.12), transparent 70%),
+    var(--x3d-ink);
+  color: var(--text);
+}
+
+html.x3d-loading .x3d-loader {
+  display: grid;
+}
+
+.x3d-loader.is-leaving {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.9s ease;
+}
+
+.x3d-loader__inner {
+  display: grid;
+  justify-items: center;
+  gap: 1.1rem;
+  text-align: center;
+}
+
+.x3d-loader__mark {
+  width: min(15rem, 58vw, 34vh);
+  height: auto;
+  overflow: visible;
+  filter: drop-shadow(0 0 0.3rem rgba(74, 229, 253, 0.7)) drop-shadow(0 0 1.1rem rgba(207, 107, 255, 0.35));
+}
+
+.x3d-loader__mark path {
+  fill: none;
+  stroke: var(--cyan);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: x3d-draw 1.5s cubic-bezier(0.6, 0.1, 0.2, 1) forwards;
+}
+
+.x3d-loader__mark path:nth-child(n + 3) {
+  animation-delay: 0.45s;
+}
+
+.x3d-loader__mark path:nth-child(n + 11) {
+  stroke: var(--violet);
+  animation-delay: 0.8s;
+}
+
+.x3d-loader__mark path:nth-child(n + 17) {
+  stroke: var(--magenta);
+}
+
+html.x3d-ready .x3d-loader__mark {
+  animation: x3d-glow 2.6s ease-in-out infinite;
+}
+
+@keyframes x3d-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes x3d-glow {
+  50% {
+    filter: drop-shadow(0 0 0.45rem rgba(74, 229, 253, 0.95)) drop-shadow(0 0 1.8rem rgba(207, 107, 255, 0.55));
+  }
+}
+
+.x3d-loader__title {
+  color: var(--hud-text);
+  font-family: var(--hud);
+  font-size: 0.75rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+
+.x3d-loader__count {
+  font-family: var(--hud);
+  font-size: clamp(2.5rem, 2rem + 3vw, 4rem);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.x3d-loader__pct {
+  margin-left: 0.15em;
+  color: var(--cyan);
+  font-size: 0.45em;
+}
+
+.x3d-loader__enter {
+  min-width: 12rem;
+  min-height: 3rem;
+  font-size: 0.9375rem;
+}
+
+html.x3d-ready .x3d-loader__enter {
+  box-shadow: 0 0 0 1px rgba(74, 229, 253, 0.45), 0 0 1.5rem rgba(74, 229, 253, 0.25);
+}
+
+/* ---------- fixed HUD frame ---------- */
+
+.x3d-hud {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  pointer-events: none;
+}
+
+.x3d-hud :is(button, a) {
+  pointer-events: auto;
+}
+
+html.x3d-loading .x3d-hud {
+  z-index: 60;
+}
+
+/* soft dark bands behind the top and bottom HUD rows */
+html.x3d-live .x3d-hud::before,
+html.x3d-live .x3d-hud::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: calc(var(--hud-pad) * 2 + var(--hud-bar) + 1.5rem);
+  pointer-events: none;
+}
+
+html.x3d-live .x3d-hud::before {
+  top: 0;
+  background: linear-gradient(rgba(11, 14, 21, 0.62), rgba(11, 14, 21, 0));
+}
+
+html.x3d-live .x3d-hud::after {
+  bottom: 0;
+  background: linear-gradient(rgba(11, 14, 21, 0), rgba(11, 14, 21, 0.62));
+}
+
+html.x3d-loading :is(.x3d-tags, .x3d-hall, .x3d-close) {
+  display: none !important;
+}
+
+.x3d-hud__read {
+  position: absolute;
+  top: var(--hud-pad);
+  right: var(--hud-pad);
+}
+
+.x3d-hud__sound {
+  position: absolute;
+  bottom: var(--hud-pad);
+  left: var(--hud-pad);
+}
+
+.x3d-hud__sound[aria-pressed="true"] .x3d-off,
+.x3d-hud__sound[aria-pressed="false"] .x3d-on {
+  display: none;
+}
+
+.x3d-hud__sound[aria-pressed="true"] .x3d-on {
+  color: var(--cyan);
+}
+
+.x3d-hud__note {
+  position: absolute;
+  right: var(--hud-pad);
+  bottom: calc(var(--hud-pad) + 0.8rem);
+  max-width: min(18rem, calc(100vw - 12.75rem));
+  padding: 0.3rem 0.5rem;
+  background: rgba(11, 14, 21, 0.85);
+  color: var(--hud-text);
+  font-family: var(--hud);
+  font-size: 0.75rem;
+  line-height: 1.35;
+  text-align: right;
+}
+
+.x3d-hud__note::before {
+  content: "// ";
+  color: var(--magenta);
+}
+
+/* ---------- fixed layers and the scroll track ---------- */
+
+html.x3d [data-x3d-layer] {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  margin: 0;
+  padding: 0;
+  overflow: visible;
+  background: none;
+  isolation: auto;
+  pointer-events: none;
+  text-align: left;
+}
+
+html.x3d [data-x3d-layer]::before,
+html.x3d [data-x3d-layer]::after {
+  display: none;
+}
+
+html.x3d [data-x3d-layer] > .container {
+  position: static;
+  width: auto;
+  margin: 0;
+}
+
+html.x3d [data-x3d-layer] :is(a, button) {
+  pointer-events: none;
+}
+
+html.x3d [data-x3d-layer].is-on :is(a, button) {
+  pointer-events: auto;
+}
+
+.x3d-track {
+  position: relative;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.x3d-spacer {
+  height: calc(100vh * var(--x3d-pace));
+}
+
+.x3d-spacer[data-station="hero"] {
+  height: calc(50vh + 140vh * var(--x3d-pace));
+}
+
+.x3d-spacer[data-station="problem"] {
+  height: calc(75vh * var(--x3d-pace));
+}
+
+.x3d-spacer[data-station="solution"] {
+  height: calc(175vh * var(--x3d-pace));
+}
+
+.x3d-spacer[data-station="hall"] {
+  height: calc(50vh * var(--x3d-pace));
+}
+
+.x3d-spacer[data-station="closing"] {
+  height: calc(120vh * var(--x3d-pace));
+}
+
+/* ---------- shared text styles over the scene ---------- */
+
+html.x3d [data-x3d-layer] .eyebrow {
+  margin-bottom: 0.6rem;
+  color: var(--cyan);
+  font-family: var(--hud);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+}
+
+html.x3d [data-x3d-layer] .eyebrow::before {
+  content: "// ";
+  color: var(--violet);
+}
+
+html.x3d [data-x3d-layer] h2 {
+  max-width: 22ch;
+  font-size: clamp(1.5rem, 1.05rem + 1.9vw, 2.5rem);
+}
+
+html.x3d :is(.x3d-head, .lvl__head, .hero__copy) {
+  position: absolute;
+  isolation: isolate;
+  text-shadow: 0 0 1.2rem rgba(11, 14, 21, 0.95), 0 0 0.3rem rgba(11, 14, 21, 0.85);
+  transition: opacity 0.5s ease, transform 0.5s ease;
+}
+
+html.x3d :is(.x3d-head, .lvl__head, .hero__copy)::before {
+  content: "";
+  position: absolute;
+  inset: -1.25rem -1.75rem;
+  z-index: -1;
+  background: radial-gradient(closest-side, rgba(11, 14, 21, 0.72), rgba(11, 14, 21, 0.4) 65%, transparent);
+  pointer-events: none;
+}
+
+html.x3d :is(.x3d-head, .lvl__head) {
+  top: calc(var(--hud-pad) + var(--hud-bar) + 1.5rem);
+  left: var(--hud-pad);
+  width: min(36rem, calc(100% - 2 * var(--hud-pad)));
+  opacity: 0;
+  transform: translateY(-0.5rem);
+}
+
+html.x3d [data-x3d-layer].is-on :is(.x3d-head, .lvl__head) {
+  opacity: 1;
+  transform: none;
+}
+
+html.x3d :is(.problem-list, .cards, .audience-list) {
+  display: block;
+  margin: 0;
+}
+
+html.x3d [data-x3d-beat]:is(.problem-item, .card, .audience-item),
+html.x3d .law__amount[data-reveal] {
+  position: absolute;
+  left: var(--hud-pad);
+  bottom: var(--x3d-item-bottom);
+  display: block;
+  width: min(26rem, calc(100% - 2 * var(--hud-pad)));
+  margin: 0;
+  padding: 1rem 1.15rem 1.1rem;
+  border: 1px solid var(--plate-line);
+  border-radius: 0;
+  background: linear-gradient(160deg, rgba(16, 21, 33, 0.9), var(--plate));
+  box-shadow: 0 1rem 2.5rem rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(74, 229, 253, 0.12);
+  opacity: 0;
+  transform: translateY(0.75rem);
+  transition: opacity 0.45s ease, transform 0.45s ease;
+  transition-delay: 0s;
+}
+
+html.x3d [data-x3d-beat]:is(.problem-item, .card, .audience-item).is-on,
+html.x3d .law__inner.is-on .law__amount[data-reveal] {
+  opacity: 1;
+  transform: none;
+}
+
+html.x3d [data-x3d-beat] .icon {
+  margin-bottom: 0.6rem;
+}
+
+html.x3d .card__icon {
+  width: 2.5rem;
+  height: 2.5rem;
+  margin-bottom: 0.6rem;
+  border-radius: 0;
+}
+
+html.x3d .card__claim {
+  font-size: 1.0625rem;
+}
+
+html.x3d [data-x3d-long] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+html[data-x3d-station="hall"] {
+  --x3d-item-bottom: calc(var(--hud-pad) + var(--hud-bar) + 5.75rem);
+}
+
+@media (max-width: 28em) {
+  html[data-x3d-station="hall"] {
+    --x3d-item-bottom: calc(var(--hud-pad) + var(--hud-bar) + 7.25rem);
+  }
+}
+
+html.x3d .law__amount[data-reveal] {
+  display: flex;
+  width: auto;
+  max-width: calc(100% - 2 * var(--hud-pad));
+}
+
+html.x3d .law__amount-value {
+  font-size: clamp(2.25rem, 1.4rem + 3vw, 3.75rem);
+}
+
+/* hero: logo top left, manifest top right, scroll hint bottom left */
+
+html.x3d #start .hero__inner {
+  position: static;
+  display: block;
+}
+
+html.x3d #start .brand {
+  position: fixed;
+  top: var(--hud-pad);
+  left: var(--hud-pad);
+  flex-direction: row;
+  align-items: center;
+  margin: 0;
+}
+
+html.x3d #start .brand__icon {
+  width: 2.75rem;
+  margin: -0.35rem -0.2rem -0.35rem -0.45rem;
+}
+
+html.x3d #start .brand__wordmark {
+  margin: 0;
+  font-size: 1.3rem;
+}
+
+html.x3d .hero__copy {
+  display: block;
+  top: calc(var(--hud-pad) + var(--hud-bar) + 1rem);
+  left: var(--hud-pad);
+  right: var(--hud-pad);
+}
+
+html.x3d .x3d-kicker {
+  margin-bottom: 0.6rem;
+  color: var(--hud-text);
+  font-family: var(--hud);
+  font-size: 0.75rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+html.x3d .x3d-kicker::before {
+  content: "////// ";
+  color: var(--cyan);
+}
+
+html.x3d .hero__title {
+  max-width: 18ch;
+  font-size: clamp(1.75rem, 1.2rem + 2.2vw, 3rem);
+}
+
+html.x3d .hero__lead {
+  max-width: 30ch;
+  margin-top: 0.75rem;
+  color: var(--hud-text);
+  font-size: clamp(1rem, 0.95rem + 0.3vw, 1.125rem);
+}
+
+html.x3d .x3d-hint {
+  position: absolute;
+  left: var(--hud-pad);
+  bottom: calc(var(--hud-pad) + var(--hud-bar) + 0.5rem);
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  color: var(--hud-text);
+  font-family: var(--hud);
+  font-size: 0.75rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  transition: opacity 0.5s ease;
+}
+
+html.x3d .x3d-hint::after {
+  content: "";
+  width: 3.5rem;
+  height: 1px;
+  background: linear-gradient(90deg, var(--cyan), transparent);
+  transform-origin: left;
+  animation: x3d-hint 2.2s ease-in-out infinite;
+}
+
+@media (max-width: 40em) {
+  html.x3d .x3d-hint {
+    bottom: calc(var(--hud-pad) + var(--hud-bar) + 2.75rem);
+  }
+}
+
+@keyframes x3d-hint {
+  0% {
+    transform: scaleX(0);
+  }
+  60%,
+  100% {
+    transform: scaleX(1);
+    opacity: 0;
+  }
+}
+
+html.x3d #start:not(.is-on) :is(.hero__copy, .x3d-hint) {
+  opacity: 0;
+  transform: translateY(-0.5rem);
+}
+
+/* claim at the end, framed by the particle ring */
+
+html.x3d #ende > .container {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: var(--hud-pad);
+}
+
+html.x3d .claim__text {
+  max-width: 18ch;
+  font-size: clamp(2rem, 1.2rem + 3.6vw, 4.25rem);
+  text-align: center;
+  text-shadow: 0 0 1.5rem rgba(11, 14, 21, 0.9);
+  opacity: 0;
+  transform: scale(0.96);
+  transition: opacity 0.8s ease, transform 0.8s ease;
+}
+
+html.x3d #ende.is-on .claim__text {
+  opacity: 1;
+  transform: none;
+}
+
+/* preview and footer scroll over the scene */
+
+html.x3d #vorschau {
+  position: relative;
+  z-index: 3;
+  padding-block: calc(18vh * var(--x3d-pace)) calc(12vh * var(--x3d-pace));
+  background: none;
+}
+
+/* the heading scrolls in over the bright hall floor: give it a soft dark plate */
+html.x3d #vorschau > .container:first-child {
+  position: relative;
+  isolation: isolate;
+}
+
+html.x3d #vorschau > .container:first-child::before {
+  content: "";
+  position: absolute;
+  inset: -1.5rem -2rem;
+  z-index: -1;
+  border-radius: 1.5rem;
+  background: rgba(11, 14, 21, 0.8);
+  filter: blur(14px);
+  pointer-events: none;
+}
+
+html.x3d .footer {
+  position: relative;
+  z-index: 3;
+  padding-top: 10rem;
+  border-top: 0;
+  background: linear-gradient(180deg, rgba(11, 14, 21, 0), rgba(11, 14, 21, 0.9) 8rem);
+}
+
+html.x3d .bonus__btn {
+  min-height: 2.75rem;
+  padding: 0 0.95rem;
+  border-radius: 0;
+  background: rgba(11, 14, 21, 0.6);
+  color: var(--text);
+  font-family: var(--hud);
+  font-size: 0.875rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  box-shadow: inset 0 0 0 1px var(--plate-line);
+}
+
+html.x3d .bonus__btn::before {
+  content: "[\00a0";
+  color: var(--cyan);
+}
+
+html.x3d .bonus__btn::after {
+  content: "\00a0]";
+  color: var(--cyan);
+}
+
+html.x3d .bonus__btn:hover {
+  background: rgba(74, 229, 253, 0.14);
+  color: #fff;
+  transform: none;
+}
+
+/* while the loader is up, the page behind is inert (set in JS); keep it from flashing */
+html.x3d-loading :is(#start, main, .footer) {
+  visibility: hidden;
+}
+
+@media (min-width: 56em) {
+  .x3d-hud__read {
+    right: auto;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+
+  html.x3d .hero__copy {
+    top: calc(var(--hud-pad) + 0.25rem);
+    left: auto;
+    width: min(31rem, 40vw);
+    text-align: right;
+  }
+
+  html.x3d .hero__title,
+  html.x3d .hero__lead {
+    margin-left: auto;
+  }
+}
+
+/* someone who asked for less motion but switched 3D on: no drawing, no hint loop */
+html.x3d-calm .x3d-loader__mark path {
+  stroke-dashoffset: 0;
+  animation: none;
+}
+
+html.x3d-calm .x3d-loader__mark,
+html.x3d-calm .x3d-hint::after {
+  animation: none;
+}
+
+html.x3d-calm :is(.x3d-head, .lvl__head, .hero__copy, .claim__text, [data-x3d-beat]) {
+  transform: none !important;
+  transition-duration: 0.01s !important;
+}
+
+@media (forced-colors: active) {
+  .x3d-btn {
+    border: 1px solid ButtonText;
+  }
+}

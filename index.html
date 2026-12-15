@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-uGwtOHovMYHv3joVtSCTd+Gj4mW4jj0mIBAvHl0S17w='; style-src 'self'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
-<title>OneBase (Schulprojekt) – Massgeschneiderte AI-ERP-Systeme mit Schweizer Hosting</title>
+<title>OneBase (Schulprojekt): Massgeschneiderte AI-ERP-Systeme mit Schweizer Hosting</title>
 <meta name="description" content="Jeder ist AI-Experte. Keiner kann Datenschutz. OneBase entwickelt massgeschneiderte AI-ERP-Systeme mit Schweizer Hosting für Unternehmen mit sensiblen Daten. Fiktives Unternehmen aus einem Schulprojekt.">
 <meta name="theme-color" content="#161922">
 <meta name="color-scheme" content="dark">
@@ -14,7 +14,7 @@
 <meta property="og:type" content="website">
 <meta property="og:locale" content="de_CH">
 <meta property="og:site_name" content="OneBase">
-<meta property="og:title" content="OneBase (Schulprojekt) – Jeder ist AI-Experte. Keiner kann Datenschutz.">
+<meta property="og:title" content="OneBase (Schulprojekt): Jeder ist AI-Experte. Keiner kann Datenschutz.">
 <meta property="og:description" content="Massgeschneiderte AI-ERP-Systeme mit Schweizer Hosting. Fiktives Unternehmen aus einem Schulprojekt.">
 <meta property="og:url" content="https://xc4pr.github.io/OneBase/">
 <meta property="og:image" content="https://xc4pr.github.io/OneBase/assets/img/og-image.png">
@@ -27,16 +27,22 @@
 <link rel="icon" href="assets/img/icon-192.png" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
 <link rel="preload" href="assets/fonts/exo2-latin-wght.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/jetbrainsmono-latin-wght.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/css/style.css">
 <link rel="stylesheet" href="assets/css/quest.css">
+<link rel="stylesheet" href="assets/css/x3d.css">
+<link rel="stylesheet" href="assets/css/x3d-hud.css">
+<link rel="stylesheet" href="assets/css/x3d-holo.css">
+<script type="importmap">{"imports":{"three":"./assets/vendor/three/three.module.js","three/addons/":"./assets/vendor/three/addons/"}}</script>
 <script src="assets/js/boot.js"></script>
 <script src="assets/js/main.js" defer></script>
 <script src="assets/js/quest.js" defer></script>
+<script type="module" src="assets/js/x3d/main.js"></script>
 </head>
 <body>
 <p class="notice" role="note"><span class="notice__tag">Schulprojekt</span> OneBase ist ein fiktives Unternehmen. Es gibt kein echtes Angebot.</p>
 <div class="readbar nq">
-  <button class="readbar__btn" type="button" data-act="quest"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg>Als Spiel erleben</button>
+  <button class="readbar__btn" type="button" data-x3d="on"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg>3D erleben</button>
 </div>
 <div class="hud g" id="hud" role="region" aria-label="Spielstand">
   <p class="hud__stat"><span class="hud__label">Level</span> <strong class="hud__value" id="hud-level">Start</strong></p>
@@ -98,7 +104,58 @@
   <symbol id="i-cursor" viewBox="0 0 24 24"><path d="M4.5 3.5 19 10.2l-6.3 1.9-2.4 6.4z"/></symbol>
 </svg>
 
-<header class="hero station" id="start" data-station="Start">
+<div class="x3d-loader x3d-only" id="x3d-loader" role="dialog" aria-modal="true" aria-labelledby="x3d-load-title">
+  <div class="x3d-loader__inner">
+    <svg class="x3d-loader__mark" viewBox="0 0 333 314" aria-hidden="true" focusable="false">
+      <path pathLength="1" d="M134.7 222.1L176.8 232.8L176.8 46.5L176.5 42.8L175.6 39.7L174.1 37L171.9 34.8L169.2 33.2L165.9 32L141.5 25.8L99.4 49.8L97.3 52.5L96.4 55.4L96.7 58.5L98.2 61.9L100.9 65.4L104.9 69.1L111 75L134.7 62.1L134.7 222.1"/>
+      <path pathLength="1" d="M155.9 208.3L198 219L198 32.7L197.7 29L196.8 25.9L195.2 23.2L193.1 21L190.4 19.4L187.1 18.2L162.7 12L120.6 36L118.5 38.7L117.6 41.6L117.9 44.7L119.4 48.1L122.1 51.6L126 55.3L132.2 61.2L155.9 48.3L155.9 208.3"/>
+      <path pathLength="1" d="M134.7 222.1L155.9 208.3"/>
+      <path pathLength="1" d="M176.8 232.8L198 219"/>
+      <path pathLength="1" d="M176.8 46.5L198 32.7"/>
+      <path pathLength="1" d="M165.9 32L187.1 18.2"/>
+      <path pathLength="1" d="M141.5 25.8L162.7 12"/>
+      <path pathLength="1" d="M99.4 49.8L120.6 36"/>
+      <path pathLength="1" d="M104.9 69.1L126 55.3"/>
+      <path pathLength="1" d="M111 75L132.2 61.2"/>
+      <path pathLength="1" d="M130.7 158.5L320.7 206.8L202 284.1L12 235.8L130.7 158.5"/>
+      <path pathLength="1" d="M130.7 176.8L320.7 225.1L202 302.4L12 254.1L130.7 176.8"/>
+      <path pathLength="1" d="M130.7 158.5L130.7 176.8"/>
+      <path pathLength="1" d="M320.7 206.8L320.7 225.1"/>
+      <path pathLength="1" d="M202 284.1L202 302.4"/>
+      <path pathLength="1" d="M12 235.8L12 254.1"/>
+      <path pathLength="1" d="M136.4 159.9L295.9 200.4L196.2 265.2L36.8 224.7L136.4 159.9"/>
+      <path pathLength="1" d="M130.7 149.8L320.7 198L202 275.3L12 227L130.7 149.8"/>
+    </svg>
+    <p class="x3d-loader__title" id="x3d-load-title">3D-Szene lädt</p>
+    <p class="x3d-loader__count"><span class="x3d-loader__num" data-x3d="progress" role="progressbar" aria-labelledby="x3d-load-title" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">0</span><span class="x3d-loader__pct">%</span></p>
+    <button class="x3d-btn x3d-loader__enter" type="button" data-x3d="enter" disabled>Eintreten</button>
+  </div>
+</div>
+
+<div class="x3d-hud x3d-only">
+  <button class="x3d-btn x3d-hud__read" type="button" data-x3d="read">Ohne 3D lesen</button>
+  <button class="x3d-btn x3d-hud__sound" type="button" data-x3d="sound" aria-pressed="false">Sound<span aria-hidden="true">: <span class="x3d-off">Off</span><span class="x3d-on">On</span></span></button>
+  <p class="x3d-hud__note" aria-hidden="true">Fiktives Unternehmen, Schulprojekt</p>
+  <div class="x3d-tags" aria-hidden="true">
+    <span class="x3d-tag x3d-tag--stream" data-x3d-anchor="stream-0">KI-Tool</span>
+    <span class="x3d-tag x3d-tag--stream" data-x3d-anchor="stream-1">Cloud im Ausland</span>
+    <span class="x3d-tag x3d-tag--stream" data-x3d-anchor="stream-2">Excel</span>
+    <span class="x3d-tag x3d-tag--block" data-x3d-anchor="block-0">Kunden</span>
+    <span class="x3d-tag x3d-tag--block" data-x3d-anchor="block-1">Rechnungen</span>
+    <span class="x3d-tag x3d-tag--block" data-x3d-anchor="block-2">Buchhaltung</span>
+    <span class="x3d-tag x3d-tag--block" data-x3d-anchor="block-3">Personal</span>
+  </div>
+  <nav class="x3d-hall" aria-labelledby="x3d-hall-title">
+    <p class="sr-only" id="x3d-hall-title">Themen in der Tresor-Halle</p>
+    <button class="x3d-btn x3d-hall__prev" type="button" data-x3d="prev"><span aria-hidden="true">←</span><span class="sr-only">Vorheriges Thema</span></button>
+    <p class="x3d-hall__count" aria-hidden="true"><span data-x3d="topic-n">01</span><span class="x3d-hall__sep">/</span><span data-x3d="topic-total">08</span></p>
+    <button class="x3d-btn x3d-hall__open" type="button" data-x3d="open" aria-expanded="false">Thema</button>
+    <button class="x3d-btn x3d-hall__next" type="button" data-x3d="next"><span aria-hidden="true">→</span><span class="sr-only">Nächstes Thema</span></button>
+  </nav>
+  <button class="x3d-btn x3d-close" type="button" data-x3d="close" hidden>Schliessen</button>
+</div>
+
+<header class="hero station" id="start" data-station="Start" data-x3d-layer data-x3d-beat="hero">
   <div class="horizon g" aria-hidden="true"><span class="horizon__sky"></span><span class="horizon__floor"></span></div>
   <div class="container hero__inner">
     <div class="brand">
@@ -109,23 +166,27 @@
       <p class="wordmark brand__wordmark" aria-hidden="true"><span class="wordmark__one">One</span><span class="wordmark__base">Base</span></p>
     </div>
     <p class="eyebrow hero__eyebrow g">Mission Datenschutz</p>
-    <h1 class="hero__title" tabindex="-1"><span class="hero__line">Jeder ist <span class="nowrap">AI-Experte.</span></span> <span class="hero__line neon">Keiner kann Datenschutz.</span></h1>
-    <p class="hero__lead">Massgeschneiderte AI-ERP-Systeme mit Schweizer Hosting</p>
+    <div class="hero__copy">
+      <p class="x3d-kicker x3d-only" data-x3d-scramble>Manifest</p>
+      <h1 class="hero__title" tabindex="-1" data-x3d-scramble><span class="hero__line">Jeder ist <span class="nowrap">AI-Experte.</span></span> <span class="hero__line neon">Keiner kann Datenschutz.</span></h1>
+      <p class="hero__lead">Massgeschneiderte AI-ERP-Systeme mit Schweizer Hosting</p>
+    </div>
     <p class="brief g">Ihre Mission: Sie übernehmen heute den Datenschutz einer Treuhandfirma. Fünf kurze Levels, jedes lässt sich überspringen.</p>
     <div class="hero__cta">
       <button class="button g" type="button" data-act="start">Mission starten</button>
       <a class="button hero__demo" href="#vorschau">Demo ansehen</a>
       <button class="q-link g" type="button" data-act="read">Ohne Spiel lesen</button>
     </div>
+    <p class="x3d-hint x3d-only">Scrollen zum Entdecken</p>
   </div>
 </header>
 
 <main>
-  <section class="section station" id="problem" aria-labelledby="problem-title" data-level="1" data-station="1/5">
+  <section class="section station" id="problem" aria-labelledby="problem-title" data-level="1" data-station="1/5" data-x3d-layer>
     <div class="container lvl lvl--arena">
       <div class="lvl__head">
         <p class="eyebrow"><span class="g">Level 1 von 5 · </span>Das Problem</p>
-        <h2 id="problem-title" tabindex="-1">KI ist überall. Die Kontrolle über die Daten fehlt.</h2>
+        <h2 id="problem-title" tabindex="-1" data-x3d-scramble>KI ist überall. Die Kontrolle über die Daten fehlt.</h2>
         <p class="mission g">Daten fliessen ab. Fangen Sie jedes Paket ab, bevor es ein Leck erreicht: Tippen oder klicken Sie auf das Paket oder den Knopf darunter.</p>
       </div>
       <div class="lvl__play g">
@@ -157,9 +218,9 @@
       </div>
       <p class="scenes g"><button class="tog" type="button" data-act="anim" aria-pressed="true">Animation <span class="tog__state" aria-hidden="true"></span></button></p>
       <ul class="problem-list" role="list">
-        <li class="problem-item" data-reveal>
+        <li class="problem-item" data-reveal data-x3d-beat="problem">
           <svg class="icon" aria-hidden="true"><use href="#i-chat"/></svg>
-          <h3>KI-Tools überall</h3>
+          <h3 data-x3d-scramble>KI-Tools überall</h3>
           <p>Im Team nutzt jede Person ein anderes KI-Tool. Kundendaten landen in Chatfenstern, und niemand weiss, wo sie gespeichert werden.</p>
           <div class="mw g" aria-hidden="true">
             <p class="mw__bar"><span class="mw__title">KI-Chat</span><span class="mw__tag">Beispieldaten</span></p>
@@ -171,9 +232,9 @@
           </div>
           <span class="stamp g" hidden></span>
         </li>
-        <li class="problem-item" data-reveal>
+        <li class="problem-item" data-reveal data-x3d-beat="problem">
           <svg class="icon" aria-hidden="true"><use href="#i-cloud"/></svg>
-          <h3>Daten in Clouds im Ausland</h3>
+          <h3 data-x3d-scramble>Daten in Clouds im Ausland</h3>
           <p>Viele Software-Dienste speichern Daten in Rechenzentren ausserhalb der Schweiz. Wer dort Zugriff hat, lässt sich kaum prüfen.</p>
           <div class="mw g" aria-hidden="true">
             <p class="mw__bar"><span class="mw__title">Cloud-Speicher</span><span class="mw__tag">Beispieldaten</span></p>
@@ -186,9 +247,9 @@
           </div>
           <span class="stamp g" hidden></span>
         </li>
-        <li class="problem-item" data-reveal>
+        <li class="problem-item" data-reveal data-x3d-beat="problem">
           <svg class="icon" aria-hidden="true"><use href="#i-table"/></svg>
-          <h3>Excel-Chaos</h3>
+          <h3 data-x3d-scramble>Excel-Chaos</h3>
           <p>Kundenlisten, Rechnungen und Lohndaten liegen in verstreuten Tabellen und Mails. Zugriffsrechte gibt es keine, den Überblick auch nicht.</p>
           <div class="mw g" aria-hidden="true">
             <p class="mw__bar"><span class="mw__title">Tabelle</span><span class="mw__tag">Beispieldaten</span></p>
@@ -205,11 +266,13 @@
     </div>
   </section>
 
-  <section class="section section--glow station" id="loesung" aria-labelledby="solution-title" data-level="2" data-station="2/5">
+  <section class="section section--glow station" id="loesung" aria-labelledby="solution-title" data-level="2" data-station="2/5" data-x3d-layer>
     <div class="container">
-      <p class="eyebrow"><span class="g">Level 2 von 5 · </span>Die Lösung</p>
-      <h2 id="solution-title" tabindex="-1">Ein System für alles. Sicher in der Schweiz.</h2>
-      <p class="mission g">Bauen Sie das System um: Legen Sie alle drei Schalter um.</p>
+      <div class="x3d-head" data-x3d-beat="solution">
+        <p class="eyebrow"><span class="g">Level 2 von 5 · </span>Die Lösung</p>
+        <h2 id="solution-title" tabindex="-1" data-x3d-scramble>Ein System für alles. Sicher in der Schweiz.</h2>
+        <p class="mission g">Bauen Sie das System um: Legen Sie alle drei Schalter um.</p>
+      </div>
       <ul class="rebuild g" role="list">
         <li class="rig rig--host">
           <div class="rig__scene" aria-hidden="true">
@@ -234,23 +297,23 @@
         </li>
       </ul>
       <ul class="cards" role="list">
-        <li class="card" data-reveal>
+        <li class="card" data-reveal data-x3d-beat="hall" data-x3d-topic="shield">
           <span class="card__icon"><svg class="icon" aria-hidden="true"><use href="#i-server"/></svg></span>
-          <h3>Schweizer Hosting</h3>
+          <h3 data-x3d-scramble>Schweizer Hosting</h3>
           <p class="card__claim">Ihre Daten verlassen die Schweiz nie.</p>
-          <p class="card__text">Server, Backups und KI laufen in Rechenzentren in der Schweiz.</p>
+          <p class="card__text" data-x3d-long>Server, Backups und KI laufen in Rechenzentren in der Schweiz.</p>
         </li>
-        <li class="card" data-reveal>
+        <li class="card" data-reveal data-x3d-beat="hall" data-x3d-topic="key">
           <span class="card__icon"><svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg></span>
-          <h3>Zugriff nur für Befugte</h3>
+          <h3 data-x3d-scramble>Zugriff nur für Befugte</h3>
           <p class="card__claim">Jede Person sieht nur, was sie braucht.</p>
-          <p class="card__text">Rollen und Rechte pro Abteilung. Jeder Zugriff wird protokolliert.</p>
+          <p class="card__text" data-x3d-long>Rollen und Rechte pro Abteilung. Jeder Zugriff wird protokolliert.</p>
         </li>
-        <li class="card" data-reveal>
+        <li class="card" data-reveal data-x3d-beat="hall" data-x3d-topic="chip">
           <span class="card__icon"><svg class="icon" aria-hidden="true"><use href="#i-spark"/></svg></span>
-          <h3>Nach Mass, mit KI</h3>
+          <h3 data-x3d-scramble>Nach Mass, mit KI</h3>
           <p class="card__claim">Ein System statt fünf, KI übernimmt Routinearbeit.</p>
-          <p class="card__text">Belege erfassen, Entwürfe schreiben, Fristen überwachen. Sie prüfen und entscheiden.</p>
+          <p class="card__text" data-x3d-long>Belege erfassen, Entwürfe schreiben, Fristen überwachen. Sie prüfen und entscheiden.</p>
         </li>
       </ul>
       <div class="lvl__foot g">
@@ -267,10 +330,12 @@
     </div>
   </section>
 
-  <section class="section station" id="fuer-wen" aria-labelledby="audience-title" data-level="3" data-station="3/5">
+  <section class="section station" id="fuer-wen" aria-labelledby="audience-title" data-level="3" data-station="3/5" data-x3d-layer>
     <div class="container">
-      <p class="eyebrow"><span class="g">Level 3 von 5 · </span>Für wen</p>
-      <h2 id="audience-title" tabindex="-1">Für alle, die mit sensiblen Daten arbeiten</h2>
+      <div class="x3d-head">
+        <p class="eyebrow"><span class="g">Level 3 von 5 · </span>Für wen</p>
+        <h2 id="audience-title" tabindex="-1" data-x3d-scramble>Für alle, die mit sensiblen Daten arbeiten</h2>
+      </div>
       <p class="mission g">Wer braucht welchen Schutz? Wählen Sie eine Datenkarte und dann bei der passenden Zielgruppe «Zuordnen».</p>
       <div class="chips g" role="group" aria-label="Datenkarten">
         <button class="chip" type="button" data-chip="hr" aria-pressed="false">Bewerbungen</button>
@@ -279,28 +344,28 @@
         <button class="chip" type="button" data-chip="treuhand" aria-pressed="false">Buchhaltung und Steuern</button>
       </div>
       <ul class="audience-list" role="list">
-        <li class="audience-item" data-reveal data-slot="arzt">
+        <li class="audience-item" data-reveal data-slot="arzt" data-x3d-beat="hall" data-x3d-topic="stethoscope">
           <svg class="icon" aria-hidden="true"><use href="#i-stethoscope"/></svg>
-          <h3>Arztpraxen</h3>
-          <p>Patientendossiers, Termine und Abrechnungen. Gesundheitsdaten sind besonders schützenswert.</p>
+          <h3 data-x3d-scramble>Arztpraxen</h3>
+          <p data-x3d-long>Patientendossiers, Termine und Abrechnungen. Gesundheitsdaten sind besonders schützenswert.</p>
           <button class="slot g" type="button" data-slot="arzt"><span class="slot__do">Zuordnen<span class="sr-only"> zu Arztpraxen</span></span><span class="slot__got" hidden></span></button>
         </li>
-        <li class="audience-item" data-reveal data-slot="treuhand">
+        <li class="audience-item" data-reveal data-slot="treuhand" data-x3d-beat="hall" data-x3d-topic="calculator">
           <svg class="icon" aria-hidden="true"><use href="#i-calculator"/></svg>
-          <h3>Treuhand</h3>
-          <p>Buchhaltung, Steuern und Löhne Ihrer Mandantinnen und Mandanten.</p>
+          <h3 data-x3d-scramble>Treuhand</h3>
+          <p data-x3d-long>Buchhaltung, Steuern und Löhne Ihrer Mandantinnen und Mandanten.</p>
           <button class="slot g" type="button" data-slot="treuhand"><span class="slot__do">Zuordnen<span class="sr-only"> zu Treuhand</span></span><span class="slot__got" hidden></span></button>
         </li>
-        <li class="audience-item" data-reveal data-slot="kanzlei">
+        <li class="audience-item" data-reveal data-slot="kanzlei" data-x3d-beat="hall" data-x3d-topic="scale">
           <svg class="icon" aria-hidden="true"><use href="#i-scale"/></svg>
-          <h3>Kanzleien</h3>
-          <p>Mandatsakten und Fristen, die unter das Berufsgeheimnis fallen.</p>
+          <h3 data-x3d-scramble>Kanzleien</h3>
+          <p data-x3d-long>Mandatsakten und Fristen, die unter das Berufsgeheimnis fallen.</p>
           <button class="slot g" type="button" data-slot="kanzlei"><span class="slot__do">Zuordnen<span class="sr-only"> zu Kanzleien</span></span><span class="slot__got" hidden></span></button>
         </li>
-        <li class="audience-item" data-reveal data-slot="hr">
+        <li class="audience-item" data-reveal data-slot="hr" data-x3d-beat="hall" data-x3d-topic="id">
           <svg class="icon" aria-hidden="true"><use href="#i-id"/></svg>
-          <h3>HR-Abteilungen</h3>
-          <p>Bewerbungen, Personaldossiers und Lohndaten, sichtbar nur für HR.</p>
+          <h3 data-x3d-scramble>HR-Abteilungen</h3>
+          <p data-x3d-long>Bewerbungen, Personaldossiers und Lohndaten, sichtbar nur für HR.</p>
           <button class="slot g" type="button" data-slot="hr"><span class="slot__do">Zuordnen<span class="sr-only"> zu HR-Abteilungen</span></span><span class="slot__got" hidden></span></button>
         </li>
       </ul>
@@ -318,10 +383,10 @@
     </div>
   </section>
 
-  <section class="section preview station" id="vorschau" aria-labelledby="preview-title" data-level="4" data-station="4/5">
+  <section class="section preview station" id="vorschau" aria-labelledby="preview-title" data-level="4" data-station="4/5" data-x3d-beat="preview">
     <div class="container">
       <p class="eyebrow"><span class="g">Level 4 von 5 · </span>Produkt-Vorschau</p>
-      <h2 id="preview-title" tabindex="-1">So sieht Ihre Startseite aus</h2>
+      <h2 id="preview-title" tabindex="-1" data-x3d-scramble>So sieht Ihre Startseite aus</h2>
       <p class="section__lead">Pendenzen, Termine, Mandate und Hinweise der KI auf einen Blick. Ihr System bauen wir nach Ihren Abläufen.</p>
       <p class="mission g">Die Lohndaten darf nur HR sehen. Wechseln Sie die Rolle und öffnen Sie die Lohndaten.</p>
       <div class="roles g" role="group" aria-labelledby="roles-label">
@@ -521,19 +586,19 @@
                 <div class="panel agenda">
                   <div class="panel__head"><p class="panel__label">Kalender heute</p><span class="panel__link">Woche</span></div>
                   <ul class="agenda__list" role="list">
-                    <li><span class="agenda__time">09:30–10:15</span><span class="agenda__title">Mandatsbesprechung Muster AG</span><span class="agenda__sub">Sitzungszimmer Nord</span></li>
-                    <li><span class="agenda__time">14:00–14:45</span><span class="agenda__title">KYC-Review Beispiel GmbH</span><span class="agenda__sub">Videocall</span></li>
+                    <li><span class="agenda__time">09:30 bis 10:15</span><span class="agenda__title">Mandatsbesprechung Muster AG</span><span class="agenda__sub">Sitzungszimmer Nord</span></li>
+                    <li><span class="agenda__time">14:00 bis 14:45</span><span class="agenda__title">KYC-Review Beispiel GmbH</span><span class="agenda__sub">Videocall</span></li>
                   </ul>
                 </div>
 
                 <div class="panel todos">
                   <div class="panel__head"><p class="panel__label">Meine Pendenzen</p><span class="panel__link">Alle anzeigen</span></div>
                   <ul class="todos__list" role="list">
-                    <li><span class="todos__box" aria-hidden="true"></span><span class="todos__text">Steuererklärung 2025 – Muster AG</span><span class="todos__due todos__due--today">heute</span></li>
-                    <li><span class="todos__box" aria-hidden="true"></span><span class="todos__text">Rückfrage Belege – Beispiel GmbH</span><span class="todos__due todos__due--soon">morgen</span></li>
-                    <li><span class="todos__box" aria-hidden="true"></span><span class="todos__text">KYC-Nachweis anfordern – Vorlage AG</span><span class="todos__due">Fr</span></li>
-                    <li class="todos__extra"><span class="todos__box" aria-hidden="true"></span><span class="todos__text">Offerte prüfen – Probe &amp; Partner</span><span class="todos__due">24.09.</span></li>
-                    <li class="todos__extra"><span class="todos__box" aria-hidden="true"></span><span class="todos__text">Jahresabschluss freigeben – Demo Holding AG</span><span class="todos__due">30.09.</span></li>
+                    <li><span class="todos__box" aria-hidden="true"></span><span class="todos__text">Steuererklärung 2025, Muster AG</span><span class="todos__due todos__due--today">heute</span></li>
+                    <li><span class="todos__box" aria-hidden="true"></span><span class="todos__text">Rückfrage Belege, Beispiel GmbH</span><span class="todos__due todos__due--soon">morgen</span></li>
+                    <li><span class="todos__box" aria-hidden="true"></span><span class="todos__text">KYC-Nachweis anfordern, Vorlage AG</span><span class="todos__due">Fr</span></li>
+                    <li class="todos__extra"><span class="todos__box" aria-hidden="true"></span><span class="todos__text">Offerte prüfen, Probe &amp; Partner</span><span class="todos__due">24.09.</span></li>
+                    <li class="todos__extra"><span class="todos__box" aria-hidden="true"></span><span class="todos__text">Jahresabschluss freigeben, Demo Holding AG</span><span class="todos__due">30.09.</span></li>
                   </ul>
                 </div>
               </div>
@@ -562,15 +627,17 @@
     </div>
   </section>
 
-  <section class="section law station" id="dsg" aria-labelledby="law-title" data-level="5" data-station="5/5">
-    <div class="container law__inner">
-      <p class="eyebrow"><span class="g">Level 5 von 5 · </span>Datenschutzgesetz</p>
-      <h2 id="law-title" tabindex="-1">Was das Gesetz verlangt</h2>
+  <section class="section law station" id="dsg" aria-labelledby="law-title" data-level="5" data-station="5/5" data-x3d-layer>
+    <div class="container law__inner" data-x3d-beat="hall" data-x3d-topic="paragraph">
+      <div class="x3d-head">
+        <p class="eyebrow"><span class="g">Level 5 von 5 · </span>Datenschutzgesetz</p>
+        <h2 id="law-title" tabindex="-1" data-x3d-scramble>Was das Gesetz verlangt</h2>
+      </div>
       <p class="mission g">Bussen-Meter: Drei Fragen zum DSG. Die Antworten stehen im Text.</p>
-      <p class="law__intro">Seit dem 1.&nbsp;September&nbsp;2023 gilt in der Schweiz das neue Datenschutzgesetz (DSG).</p>
+      <p class="law__intro" data-x3d-long>Seit dem 1.&nbsp;September&nbsp;2023 gilt in der Schweiz das neue Datenschutzgesetz (DSG).</p>
       <p class="law__amount" data-reveal><span class="law__amount-label">Persönliche Bussen bis</span> <span class="law__amount-value">CHF&nbsp;250’000</span></p>
-      <p>Bei vorsätzlichen Verstössen, zum Beispiel gegen die Mindestanforderungen an die Datensicherheit, drohen persönliche Bussen bis CHF&nbsp;250’000. Dasselbe gilt, wenn jemand vorsätzlich Personendaten ins Ausland bekanntgibt, ohne dass ein geeigneter Datenschutz gewährleistet ist.</p>
-      <p class="law__source">Gebüsst wird grundsätzlich nicht die Firma, sondern die Person, die vorsätzlich gehandelt hat. Verfolgt wird nur auf Antrag. Quelle: <a href="https://www.fedlex.admin.ch/eli/cc/2022/491/de#art_61">Art.&nbsp;61 DSG auf fedlex.admin.ch</a></p>
+      <p data-x3d-long>Bei vorsätzlichen Verstössen, zum Beispiel gegen die Mindestanforderungen an die Datensicherheit, drohen persönliche Bussen bis CHF&nbsp;250’000. Dasselbe gilt, wenn jemand vorsätzlich Personendaten ins Ausland bekanntgibt, ohne dass ein geeigneter Datenschutz gewährleistet ist.</p>
+      <p class="law__source" data-x3d-long>Gebüsst wird grundsätzlich nicht die Firma, sondern die Person, die vorsätzlich gehandelt hat. Verfolgt wird nur auf Antrag. Quelle: <a href="https://www.fedlex.admin.ch/eli/cc/2022/491/de#art_61">Art.&nbsp;61 DSG auf fedlex.admin.ch</a></p>
       <div class="quiz g" id="quiz">
         <div class="meter">
           <p class="meter__title">Bussen-Meter</p>
@@ -629,11 +696,11 @@
     </div>
   </section>
 
-  <section class="claim station" id="ende" aria-labelledby="claim-title" data-level="ende" data-station="Ziel">
+  <section class="claim station" id="ende" aria-labelledby="claim-title" data-level="ende" data-station="Ziel" data-x3d-layer data-x3d-beat="closing">
     <div class="horizon horizon--end g" aria-hidden="true"><span class="horizon__sky"></span><span class="horizon__floor"></span></div>
     <div class="container">
       <h2 class="sr-only" id="claim-title" tabindex="-1">Unser Leitsatz</h2>
-      <p class="claim__text" lang="en"><span class="claim__line">Anyone can prompt.</span> <span class="claim__line neon neon--violet">Few can protect.</span></p>
+      <p class="claim__text" lang="en" data-x3d-scramble><span class="claim__line">Anyone can prompt.</span> <span class="claim__line neon neon--violet">Few can protect.</span></p>
       <div class="summary g">
         <h3 class="summary__title" id="sum-title" tabindex="-1">Zwischenstand</h3>
         <p class="summary__score"><strong id="sum-score">0</strong> von 1000 Punkten</p>
@@ -665,6 +732,10 @@
     </div>
     <p>OneBase ist ein fiktives Unternehmen aus einem Schulprojekt. Diese Seite setzt keine Cookies und lädt nichts von Drittanbietern.</p>
     <p>Gehostet auf GitHub Pages. GitHub verarbeitet dabei technisch nötige Verbindungsdaten wie <span class="nowrap">IP-Adressen.</span></p>
+  </div>
+  <div class="container bonus nq" id="bonus">
+    <h2 class="bonus__title" id="bonus-title">Bonus: Datenschutz-Quest</h2>
+    <button class="button bonus__btn" type="button" data-act="start" aria-describedby="bonus-title">Quest starten</button>
   </div>
 </footer>
 <p class="sr-only" id="q-live" role="status" aria-live="polite"></p>
