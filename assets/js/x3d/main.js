@@ -2,6 +2,7 @@
 // Loaded on every visit; the heavy engine (three.js) is only imported when the 3D mode is used.
 import { emit } from "./bus.js";
 import { timeline } from "./timeline.js";
+import { createAudio } from "./audio.js";
 
 const root = document.documentElement;
 root.classList.add("x3d-boot");
@@ -17,8 +18,9 @@ let canvas = null;
 let engine = null;
 let loading = null;
 let hud = null;
-let audio = null;
 let live = false;
+// Loaded with this module, so enable() runs synchronously inside the click (needed on iOS).
+const audio = createAudio();
 
 const is3d = () => root.classList.contains("x3d");
 const soundWanted = () => soundBtn.getAttribute("aria-pressed") === "true";
@@ -63,7 +65,6 @@ function load() {
     clearInterval(creep);
     canvas ||= makeCanvas();
     engine = await mod.createEngine({ canvas, onProgress: (p) => progress(52 + p * 48) });
-    import("./audio.js").then((m) => (audio ||= m.createAudio())).catch(() => {});
     progress(100);
   })().catch((err) => {
     clearInterval(creep);
@@ -83,15 +84,17 @@ function makeCanvas() {
     e.preventDefault();
     root.classList.remove("can-3d");
     leave3d({ focus: false });
+    engine?.dispose();
+    engine = null;
   });
   document.body.prepend(c);
   return c;
 }
 
 function ready() {
+  enterBtn.disabled = false;
   if (!root.classList.contains("x3d-loading") || root.classList.contains("x3d-ready")) return;
   root.classList.add("x3d-ready");
-  enterBtn.disabled = false;
   if (!document.activeElement || document.activeElement === document.body || loader.contains(document.activeElement)) enterBtn.focus({ preventScroll: true });
 }
 
@@ -111,7 +114,7 @@ function goLive() {
   root.classList.add("x3d-live");
   engine.snap();
   engine.start();
-  if (soundWanted()) audio?.enable();
+  if (soundWanted()) audio.enable();
   startHud();
   emit("live", { on: true });
 }
@@ -157,7 +160,7 @@ function leave3d({ focus = true } = {}) {
     live = false;
     engine?.stop();
     hud?.stopHud();
-    audio?.disable();
+    audio.disable();
     emit("live", { on: false });
   }
   timeline.unmount();
@@ -177,12 +180,8 @@ soundBtn.addEventListener("click", () => {
   const on = !soundWanted();
   soundBtn.setAttribute("aria-pressed", String(on));
   if (!live) return;
-  if (on) {
-    if (audio) audio.enable();
-    else import("./audio.js").then((m) => (audio ||= m.createAudio()).enable()).catch(() => {});
-  } else {
-    audio?.disable();
-  }
+  if (on) audio.enable();
+  else audio.disable();
 });
 
 $('[data-x3d="read"]').addEventListener("click", () => leave3d());

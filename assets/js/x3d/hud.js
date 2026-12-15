@@ -29,6 +29,7 @@ let lastLayer = null;
 let topicBeats = [];
 let curTopicIndex = -1;
 let openTopicEl = null;
+let openModal = false;
 let openLayer = null;
 let scrim = null;
 const scrambles = new Map();
@@ -49,6 +50,7 @@ export function startHud() {
   offs.push(on("frame", onFrame));
   addEventListener("keydown", onKeydown);
   document.addEventListener("focusin", onLongFocus);
+  document.addEventListener("focusin", onFocusAway);
   prevBtn?.addEventListener("click", onPrevClick);
   nextBtn?.addEventListener("click", onNextClick);
   openBtn?.addEventListener("click", onOpenClick);
@@ -69,6 +71,7 @@ export function stopHud() {
   offs = [];
   removeEventListener("keydown", onKeydown);
   document.removeEventListener("focusin", onLongFocus);
+  document.removeEventListener("focusin", onFocusAway);
   prevBtn?.removeEventListener("click", onPrevClick);
   nextBtn?.removeEventListener("click", onNextClick);
   openBtn?.removeEventListener("click", onOpenClick);
@@ -237,7 +240,7 @@ function onNextClick() {
 
 function onOpenClick() {
   const b = timeline.beats[timeline.active];
-  if (b && b.el.dataset.x3dTopic) openTopic(b.el);
+  if (b && b.el.dataset.x3dTopic) openTopic(b.el, { modal: true });
 }
 
 function inField(el) {
@@ -247,11 +250,14 @@ function inField(el) {
 
 // ---------- topic overlay ----------
 
-function openTopic(topicEl, { focusHeading = true } = {}) {
+// Opened with "Thema" the panel is modal (Tab stays inside, Escape or Schliessen leave it). Opened because
+// keyboard focus reached its hidden long text, it is not modal and closes again once focus moves on.
+function openTopic(topicEl, { focusHeading = true, modal = false } = {}) {
   if (openTopicEl === topicEl) return;
   if (openTopicEl) closeTopic();
 
   openTopicEl = topicEl;
+  openModal = modal;
   topicEl.classList.add("is-open");
   root.classList.add("x3d-panel-open");
 
@@ -326,12 +332,18 @@ function onLongFocus(e) {
   openTopic(topic, { focusHeading: false });
 }
 
+function onFocusAway(e) {
+  if (!openTopicEl || openModal || !(e.target instanceof Node)) return;
+  if (openTopicEl.contains(e.target) || e.target === closeBtn) return;
+  closeTopic();
+}
+
 function onKeydown(e) {
   if (e.key === "Escape") {
     if (openTopicEl) closeTopic();
     return;
   }
-  if (e.key === "Tab" && openTopicEl) {
+  if (e.key === "Tab" && openTopicEl && openModal) {
     trapTab(e);
     return;
   }
